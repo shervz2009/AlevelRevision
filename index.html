@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fbfcfe">
 <title>Study</title>
 <style>
 /* STUDY. VOICE: calm, precise, exam-focused
@@ -695,7 +696,7 @@ html[data-look=g] .arg.eg .tag{background:var(--tint);color:var(--mut)}
 .fxc{border:1px solid var(--line2);background:#fff;border-radius:999px;padding:4px 10px;min-height:32px;font-size:13px;color:var(--ink);cursor:pointer}
 .fxc:hover{border-color:var(--blue)}
 canvas.pad{display:block;width:100%;height:420px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;border:1px solid var(--line2);border-radius:10px;cursor:crosshair;background-color:#fff;background-image:linear-gradient(#edf0f5 1px,transparent 1px),linear-gradient(90deg,#edf0f5 1px,transparent 1px);background-size:26px 26px}
-canvas.pad.erasing{cursor:cell}
+canvas.pad.erasing{cursor:none}
 .padnote{margin:8px 12px 12px}
 /* a debate you can argue from either side */
 .deb[data-st=both] .dv:not([data-v=both]),.deb[data-st=for] .dv:not([data-v=for]),.deb[data-st=against] .dv:not([data-v=against]){display:none}
@@ -1420,7 +1421,244 @@ html[data-look=g][data-style=bold] .subj .stop{flex-wrap:wrap;gap:6px 10px}
 html[data-look=g][data-style=illus] .btn.danger{background:#fff;color:#c0263a;border:1.5px solid #f1c3ca;box-shadow:none}
 html[data-look=g][data-style=glass] .btn.danger{border:1px solid rgba(255,255,255,.9)}
 html[data-style=paper]{background:#f4ecdc}html[data-style=glass]{background:#eef0fb}html[data-style=bold]{background:#f6f2e8}html[data-style=illus]{background:#fbf9ff}
+/* ================= Phase 1: settings, focus tools, question layout, pencil, ADHD-friendly cues ================= */
+/* fonts for the font switcher's previews (the chosen font itself is swapped in by the head script) */
+@font-face{font-family:"UI Lexend";src:url(lib/fonts/lexend-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"UI Lexend";src:url(lib/fonts/lexend-600.woff2) format("woff2");font-weight:600 900;font-display:swap}
+@font-face{font-family:"UI Atkinson";src:url(lib/fonts/atkinson-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"UI Atkinson";src:url(lib/fonts/atkinson-700.woff2) format("woff2");font-weight:600 900;font-display:swap}
+@font-face{font-family:"UI Dyslexic";src:url(lib/fonts/opendyslexic-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"UI Dyslexic";src:url(lib/fonts/opendyslexic-700.woff2) format("woff2");font-weight:600 900;font-display:swap}
+/* roomier text: a little more space between letters, words and lines */
+html[data-space] body{letter-spacing:.015em;word-spacing:.08em}
+html[data-space] :is(p,li,.prose,.stem,.opt span,.unit,.qtext,.rd .ln){line-height:1.78}
+html[data-space] .rd .ln{margin-bottom:.35em}
+
+/* ---------- the top bar: where you are, and the study timer (on every screen size) ---------- */
+.tcrumb{display:inline-flex;align-items:center;gap:8px;min-width:0;font-weight:600;font-size:14.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tcrumb .cdot{width:10px;height:10px;border-radius:50%;background:var(--acc,var(--blue));flex:none;box-shadow:0 0 0 3px var(--acc-soft,#eef1f6)}
+.tcrumb .csub{color:var(--mut);font-weight:500}
+.tcrumb .csep{color:var(--dim);font-weight:400}
+.topr{display:inline-flex;align-items:center;gap:6px;flex:none}
+@media (min-width:900px){
+ .top{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:25;min-height:54px;padding:8px clamp(16px,4vw,52px);background:rgba(251,252,254,.88);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+ .top>.brand,.top #sync2,.top .lookb:not(.focusb),.top .sfxb{display:none!important}
+}
+@media (max-width:899px){.top .tcrumb{display:none}}
+html[data-subj] .top{box-shadow:inset 0 3px 0 var(--acc,transparent)}
+.tghead,.sedtb{top:var(--tb,0px)}
+html[data-look=g] .stoc{top:calc(var(--tb,0px) + 16px);max-height:calc(100vh - var(--tb,0px) - 32px)}
+html{scroll-padding-top:calc(var(--tb,0px) + 16px)}
+
+/* Pomodoro: a small ring and the time left; tap for the controls */
+.pomo{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 12px 0 6px;border-radius:999px;border:1px solid var(--line2);background:var(--card,#fff);color:var(--ink);font:600 14px/1 "RR Fira",system-ui,sans-serif;font-variant-numeric:tabular-nums;cursor:pointer;white-space:nowrap;transition:background .2s,border-color .2s,transform .12s}
+.pomo:active{transform:scale(.97)}
+.pomo svg{width:26px;height:26px;flex:none;transform:rotate(-90deg)}
+.pomo .pr-bg{stroke:var(--line);fill:none}.pomo .pr-fg{fill:none;stroke:var(--dim);stroke-linecap:round;transition:stroke-dashoffset .9s linear}
+.pomo[data-m=focus][data-run] {border-color:#e0574f;background:#fff4f2;color:#9c2b22}.pomo[data-m=focus] .pr-fg{stroke:#e0574f}
+.pomo[data-m=break]{border-color:#2fa46f;background:#effaf4;color:#16704a}.pomo[data-m=break] .pr-fg{stroke:#2fa46f}
+.pomo[data-m=focus]:not([data-run]) .pr-fg{stroke:#e0574f}
+.pomo .pl{font-size:12px;font-weight:600;opacity:.8}
+@media (max-width:520px){.pomo .pl{display:none}.pomo{padding:0 10px 0 5px}}
+.pomo.ding{animation:pomoding .9s cubic-bezier(.3,1.6,.5,1) 2}
+@keyframes pomoding{0%,100%{transform:none}30%{transform:scale(1.12) rotate(-4deg)}60%{transform:scale(1.05) rotate(3deg)}}
+.pomopop{position:fixed;z-index:60;width:min(300px,calc(100vw - 24px));padding:16px;border-radius:16px;background:var(--card,#fff);border:1px solid var(--line2);box-shadow:0 18px 50px -18px rgba(13,33,64,.45);display:grid;gap:12px}
+.pomopop[hidden]{display:none}
+.pomopop .pbig{font:400 44px/1 "RR Archivo Black",system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:var(--ink)}
+.pomopop .pmode{display:inline-flex;align-items:center;gap:8px;font-weight:600}
+.pomopop .pmode i{width:10px;height:10px;border-radius:50%;background:#e0574f}.pomopop[data-m=break] .pmode i{background:#2fa46f}
+.pomopop .pdots{display:flex;gap:5px}.pomopop .pdots span{width:10px;height:10px;border-radius:50%;border:1.5px solid #e0574f}.pomopop .pdots span.on{background:#e0574f}
+.focusb[aria-pressed=true]{background:var(--acc-soft,#e2edff);border-color:var(--acc-mid,var(--blue));color:var(--acc-text,var(--blue2))}
+
+/* ---------- focus mode: icon-only menu and a plain background, so the work is the only thing on screen ---------- */
+@media (min-width:900px){
+ html[data-focus] .app{grid-template-columns:76px minmax(0,1fr)}
+ html[data-focus] #nav{padding:18px 10px;align-items:center}
+ html[data-focus] #nav a{width:54px;justify-content:center;padding:11px 0}
+ html[data-focus] #nav a span,html[data-focus] #nav .brand,html[data-focus] .navfoot .pill{display:none}
+ html[data-focus] .navfoot{display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 0}
+ html[data-focus] .navfoot .sfxb{margin:0}
+}
+html[data-focus] body{background-image:none!important}
+html[data-focus] main{max-width:1120px}
+
+/* ---------- Settings ---------- */
+.setjump{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.setjump a{display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line2);background:var(--card,#fff);color:var(--ink);text-decoration:none;font-weight:500;font-size:14.5px}
+.setjump a:hover{border-color:var(--acc-mid,var(--blue))}
+.setc{display:grid;gap:14px;scroll-margin-top:calc(var(--tb,0px) + 16px)}
+.seth{display:flex;align-items:flex-start;gap:14px}.seth>div{flex:1;min-width:0}.seth h2{margin:0}.seth p{margin:4px 0 0}
+.sico{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--acc-soft,#eef1f6);color:var(--acc-text,var(--ink))}
+.sico svg{width:22px;height:22px}
+.keyrow{display:flex;gap:8px;align-items:center}.keyrow input{flex:1;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.02em}
+.setrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.setrow:first-of-type{border-top:0}
+.setrow b{display:block;font-weight:600}.setrow .small{margin:2px 0 0}
+@media (max-width:640px){.setrow{grid-template-columns:minmax(0,1fr)}}
+.switch{position:relative;width:52px;height:30px;border-radius:999px;border:0;background:var(--line2);cursor:pointer;flex:none;transition:background .2s;padding:0}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .22s cubic-bezier(.3,1.4,.5,1)}
+.switch[aria-checked=true]{background:var(--ok,#12a17a)}.switch[aria-checked=true]::after{transform:translateX(22px)}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.sw{display:grid;gap:6px;padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--card,#fff);cursor:pointer;text-align:left;color:var(--ink);font:inherit;transition:border-color .15s,transform .15s}
+.sw:hover{transform:translateY(-1px)}
+.sw[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 3px rgba(0,0,0,.06)}
+.sw .dots{display:flex;gap:5px}.sw .dots i{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.sw b{font-size:15px}.sw span{font-size:12.5px;color:var(--mut);line-height:1.35}
+.fontpick{display:grid;gap:8px}
+.fp{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card,#fff);cursor:pointer;text-align:left;color:var(--ink);font:inherit}
+.fp[aria-pressed=true]{border-color:var(--ink)}
+.fp .fpn{font-size:19px;line-height:1.25}.fp .fpd{grid-column:1;font-size:13px;color:var(--mut)}
+.fp .tick{grid-row:1/3;grid-column:2;width:26px;height:26px;border-radius:50%;border:2px solid var(--line2);display:grid;place-items:center;color:transparent;font-size:14px}
+.fp[aria-pressed=true] .tick{background:var(--ink);border-color:var(--ink);color:var(--paper,#fff)}
+.fp.f-fira .fpn{font-family:"RR Fira",system-ui,sans-serif}.fp.f-lexend .fpn{font-family:"UI Lexend",sans-serif}.fp.f-atkinson .fpn{font-family:"UI Atkinson",sans-serif}.fp.f-dyslexic .fpn{font-family:"UI Dyslexic",sans-serif;font-size:17px}
+.keys{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;align-items:center;margin:4px 0 0}
+kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 7px;border-radius:7px;border:1px solid var(--line2);border-bottom-width:2px;background:var(--card,#fff);font:600 13px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink)}
+.pomoset{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.pomoset label{display:inline-flex;align-items:center;gap:8px}.pomoset select{width:auto;min-height:40px}
+.gemstat{display:inline-flex;align-items:center;gap:8px;font-weight:600}
+.gemstat i{width:10px;height:10px;border-radius:50%;background:var(--dim)}.gemstat.on i{background:var(--ok)}.gemstat.off i{background:var(--bad)}
+.howkey summary{cursor:pointer;color:var(--acc-text,var(--blue2));font-weight:500}
+.howkey ol{margin:8px 0 0;padding-left:20px;line-height:1.7}
+
+/* ---------- Maths and Physics: the question above, the full width below for working ---------- */
+.qstack{display:grid;gap:16px}
+.qpane{position:sticky;top:calc(var(--tb,0px) + 8px);z-index:6;border:1px solid var(--line2);border-radius:var(--r,16px);background:var(--card,#fff);box-shadow:0 10px 30px -22px rgba(13,33,64,.5);overflow:hidden}
+.qpane.unpin{position:relative;top:auto}
+.qpbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px 8px 14px;border-bottom:1px solid var(--line);background:var(--tint,#f3f5f9)}
+.qpbar b{font-size:14.5px}.qpbar .grow{flex:1}
+.qpbar .btn.sm{min-height:32px;padding:0 12px;font-size:13px}
+.qpbody{max-height:var(--qph,38vh);overflow:auto;-webkit-overflow-scrolling:touch;padding:12px;background:var(--tint,#f3f5f9);transition:max-height .25s ease}
+.qpane.big .qpbody{--qph:68vh}
+.qpane.min .qpbody{display:none}
+.qpbody .card{box-shadow:none}
+.qpg{margin:0 0 10px}.qpg:last-child{margin:0}
+.qpg .pl{display:block;font-size:12px;color:var(--dim);margin:0 0 4px}
+.qpg.here .pl{color:var(--acc-text,var(--blue2));font-weight:700}
+.qcrop{position:relative;overflow:hidden;border-radius:8px;background:#fff;box-shadow:0 1px 4px rgba(13,33,64,.14)}
+.qcrop img{display:block;width:100%;height:auto;max-width:none}
+.qcrop.cropped img{position:relative}
+.qcrop .qcut{position:absolute;left:0;right:0;height:0;border-top:2px dashed rgba(224,87,79,.0)}
+html .qstack .pages{position:static;max-height:none;border:0!important;padding:0;background:transparent!important;border-radius:0!important;overflow:visible!important;box-shadow:none!important}
+.qstack>.qwork{min-width:0}
+.qstack .tutorfoot{position:sticky;bottom:0}
+@media (max-width:899px){.qpane{top:calc(var(--tb,0px) + 4px)}.qpbody{--qph:34vh}}
+@media (max-width:899px){html .qstack .tutorfoot{bottom:calc(66px + var(--sb,0px))}}
+
+/* ---------- writing pad: wet ink on its own layer, an eraser ring, redo ---------- */
+.padbox{position:relative}
+.padbox canvas.pad{position:relative;z-index:0}
+.padbox canvas.wet{position:absolute;z-index:1;left:12px;top:0;pointer-events:none;border-radius:10px}
+.padbar .pt-redo{margin-left:-4px}
+.pend[open]>summary{border-bottom:1px solid var(--line);margin-bottom:10px}
+.padbar .seg button svg{width:16px;height:16px;vertical-align:-3px;margin-right:4px}
+.padbar .btn svg{width:16px;height:16px;flex:none}.padbar .pt-redo{width:40px;padding:0}
+
+/* ---------- multiple choice: flag, streak and key hints ---------- */
+.flagb{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line2);background:var(--card,#fff);color:var(--mut);font:500 13.5px/1 inherit;cursor:pointer}
+.flagb svg{width:15px;height:15px}
+.flagb[aria-pressed=true]{background:#fff4e0;border-color:#f0b44c;color:#8a5300}
+.flagb[aria-pressed=true] svg{fill:currentColor}
+.streak{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:#fff1e6;color:#a4480a;font-weight:700;font-size:13.5px;border:1px solid #ffd2ae}
+.streak.bump{animation:streakbump .6s cubic-bezier(.3,1.7,.5,1)}
+@keyframes streakbump{0%{transform:scale(.7)}60%{transform:scale(1.18)}100%{transform:none}}
+.keyhint{display:none;flex-wrap:wrap;gap:6px 14px;margin:12px 0 0;font-size:12.5px;color:var(--dim)}
+.keyhint kbd{min-width:22px;height:22px;font-size:11.5px;padding:0 5px}
+@media (any-pointer:fine){html:not([data-nokeys]) .keyhint{display:flex}}
+.qcard{position:relative;border-left:4px solid var(--acc,var(--blue))!important}
+
+/* ---------- ADHD-friendly cues: clear anchors and small rewards ---------- */
+/* the primary button of each step stands out, and gives a little push when pressed */
+.btn{transition:transform .12s ease,filter .15s,box-shadow .15s}
+.btn:active:not(:disabled){transform:scale(.97)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+/* "Next" after an answer: a gentle glow once, so the eye knows where to go */
+#nextBtn{animation:nextcue 1.6s ease-out .5s 1}
+@keyframes nextcue{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--acc,#2f7bf6) 55%,transparent)}100%{box-shadow:0 0 0 14px transparent}}
+/* choosing an option feels definite */
+.opt{transition:transform .12s ease,border-color .15s,background .15s,box-shadow .15s}
+.opt:not(:disabled):hover{transform:translateX(2px)}
+.opt[aria-checked=true]:not(:disabled){animation:optpick .28s cubic-bezier(.3,1.6,.5,1)}
+@keyframes optpick{40%{transform:scale(1.015)}100%{transform:none}}
+.opt.right{animation:optright .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes optright{40%{transform:scale(1.025)}100%{transform:none}}
+/* progress fills in when a page opens */
+.meter i{animation:barin .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes barin{from{width:0}}
+svg.ring circle:nth-child(2){animation:ringin .8s cubic-bezier(.2,.8,.2,1)}
+@keyframes ringin{from{stroke-dasharray:0 999}}
+/* each subject keeps its colour as an anchor: a stripe on the cards that belong to it */
+html[data-subj] #view>h1{position:relative}
+html[data-subj] #view>h1::after{content:"";display:block;width:56px;height:5px;border-radius:5px;background:var(--acc,var(--blue));margin-top:10px}
+.fb.ok,.fb.no,.fb.un{border-left-width:5px}
+.fb.ok .verdict::before{content:"✓ "}.fb.no .verdict::before{content:"✗ "}
+/* calm mode and reduced motion: no confetti, no bounces */
+html[data-calm] .fxburst{display:none!important}
+html[data-calm] *,html[data-calm] *::before,html[data-calm] *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+@media (prefers-reduced-motion:reduce){#nextBtn,.opt,.meter i,svg.ring circle,.streak.bump,.pomo.ding{animation:none!important}}
+.pomo[hidden]{display:none!important}
+@media (max-width:899px){.focusb{display:none!important}}
+@media (max-width:560px){.top>.row{flex-wrap:nowrap;gap:4px}.top #sync2>span{display:none}.top #sync2{padding:0 10px;height:34px}.top .lookb,.top .sfxb{width:34px;height:34px}.top .brand .wordmark{font-size:19px}}
 </style>
+<link rel="stylesheet" href="lib/dark.css">
+<script>
+/* this device's look settings (dark mode, colour theme, font, spacing, motion, focus mode), applied before the page is
+   drawn so nothing flashes. Saved in localStorage under 'study:ui', separately from your progress and backups. */
+(function(){
+  var d=document.documentElement,K='study:ui',u={};
+  try{u=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){u={}}
+  var DEF={dark:'off',theme:'orig',font:'fira',space:0,motion:'full',focus:0,pomo:1,pomoF:25,pomoB:5,pomoSnd:1,keys:1};
+  for(var k in DEF)if(!(k in u))u[k]=DEF[k];
+  /* each theme: base accent (home, timetable, settings) and one colour per subject */
+  var THEMES={
+    orig:{n:'Original',d:'Each look’s own colours'},
+    calm:{n:'Calm',d:'Softer, muted colours',base:'#3b4a63',physics:'#4a6fa5',maths:'#c68a2e',phil:'#7d62a6'},
+    vivid:{n:'Vivid',d:'Bright, high-energy colours',base:'#1b1f3b',physics:'#1f5fff',maths:'#ff8a00',phil:'#a02cf0'},
+    ocean:{n:'Ocean',d:'Teal, coral and indigo',base:'#0f4c5c',physics:'#0e7490',maths:'#e8684a',phil:'#4f46e5'},
+    forest:{n:'Forest',d:'Greens with amber and plum',base:'#1f4d3a',physics:'#2f7a52',maths:'#d08a12',phil:'#8a3f8f'},
+    contrast:{n:'High contrast',d:'Strongest colours for clear edges',base:'#000000',physics:'#0033cc',maths:'#a34700',phil:'#6a1b9a'}
+  };
+  var FONTS={
+    fira:{n:'Fira Sans',d:'The original font'},
+    lexend:{n:'Lexend',d:'Wider letters, designed to make reading easier',f:'lexend',w:[400,500,600,700]},
+    atkinson:{n:'Atkinson Hyperlegible',d:'Very distinct letter shapes, so letters are hard to confuse',f:'atkinson',w:[400,500,600,700],i:'atkinson-400i'},
+    dyslexic:{n:'OpenDyslexic',d:'Weighted letter bottoms that keep letters steady',f:'opendyslexic',w:[400,700],i:'opendyslexic-400i'}
+  };
+  function hx(h){h=h.replace('#','');return[parseInt(h.substr(0,2),16)/255,parseInt(h.substr(2,2),16)/255,parseInt(h.substr(4,2),16)/255]}
+  function hsl(h){var c=hx(h),r=c[0],g=c[1],b=c[2],mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,s=0,H=0;if(mx!==mn){var dd=mx-mn;s=l>.5?dd/(2-mx-mn):dd/(mx+mn);H=mx===r?(g-b)/dd+(g<b?6:0):mx===g?(b-r)/dd+2:(r-g)/dd+4;H*=60}return[H,s,l]}
+  function hex(H,s,l){s=Math.max(0,Math.min(1,s));l=Math.max(0,Math.min(1,l));var a=s*Math.min(l,1-l),f=function(n){var k=(n+H/30)%12,c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return('0'+Math.round(c*255).toString(16)).slice(-2)};return'#'+f(0)+f(8)+f(4)}
+  function lum(h){var c=hx(h).map(function(v){return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*c[0]+.7152*c[1]+.0722*c[2]}
+  function vars(h,dark){var x=hsl(h),H=x[0],S=x[1],L=x[2],ink=lum(h)>.36?'#1d1400':'#ffffff';
+    var txt=dark?hex(H,Math.min(S,.85),.74):hex(H,Math.min(1,S*1.05),Math.min(L,.36)),soft=dark?hex(H,Math.min(S,.5),.17):hex(H,Math.min(S,.9),.95),deep=dark?hex(H,Math.min(S,.7),.82):hex(H,Math.min(1,S),Math.min(L*.55,.22));
+    return'--acc:'+h+';--acc-mid:'+h+';--acc-ink:'+ink+';--acc-text:'+txt+';--acc-soft:'+soft+';--acc-deep:'+deep+';--blue:'+h+';--blue2:'+txt+';--grad:'+h}
+  function css(){
+    var t=THEMES[u.theme],dark=d.hasAttribute('data-dark'),out='';
+    if(t&&t.base){
+      var B='html[data-look=g][data-theme-c='+u.theme+']';
+      out+=B+','+B+'[data-style]{'+vars(t.base,dark)+'}';
+      ['physics','maths','phil'].forEach(function(sj){var sel=sj==='physics'?':is(.c-physics,.daily)':'.c-'+sj;out+=B+' '+sel+','+B+'[data-style] '+sel+','+B+'[data-subj='+sj+'],'+B+'[data-style][data-subj='+sj+']{'+vars(t[sj],dark)+'}'});
+    }
+    var f=FONTS[u.font];
+    if(f&&f.f){f.w.forEach(function(w){out+='@font-face{font-family:"RR Fira";src:url(lib/fonts/'+f.f+'-'+w+'.woff2) format("woff2");font-weight:'+(w===700?'700 900':w)+';font-style:normal;font-display:swap}'});
+      out+='@font-face{font-family:"RR Fira";src:url(lib/fonts/'+(f.i||f.f+'-400')+'.woff2) format("woff2");font-weight:400 900;font-style:italic;font-display:swap}';
+      if(u.font==='dyslexic')out+='html body{font-size:15px}';}
+    var el=document.getElementById('uicss');if(!el){el=document.createElement('style');el.id='uicss';(document.head||d).appendChild(el)}
+    if(el.textContent!==out)el.textContent=out;
+  }
+  var mq=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
+  function apply(){
+    var dk=u.dark==='on'||(u.dark==='auto'&&mq&&mq.matches);
+    d.toggleAttribute('data-dark',!!dk);d.style.colorScheme=dk?'dark':'light';
+    if(u.theme&&u.theme!=='orig')d.setAttribute('data-theme-c',u.theme);else d.removeAttribute('data-theme-c');
+    d.setAttribute('data-font',u.font||'fira');
+    d.toggleAttribute('data-space',!!+u.space);d.toggleAttribute('data-calm',u.motion==='calm');d.toggleAttribute('data-focus',!!+u.focus);d.toggleAttribute('data-nokeys',!+u.keys);
+    css();
+    var m=document.querySelector('meta[name=theme-color]');if(m)m.content=dk?'#0f1420':'#fbfcfe';
+  }
+  if(mq&&mq.addEventListener)mq.addEventListener('change',function(){if(u.dark==='auto')apply()});
+  window.STUDYUI={u:u,THEMES:THEMES,FONTS:FONTS,apply:apply,set:function(k,v){u[k]=v;try{localStorage.setItem(K,JSON.stringify(u))}catch(e){}apply()}};
+  apply();
+})();
+</script>
 </head>
 <body>
 <div class="app">
@@ -1595,7 +1833,7 @@ const Store={mode:'mem',db:null,mem:new Map(),files:new Map(),ls:false,
     let v=null;if(this.db){try{v=await this.tx('files','readonly',s=>s.get(id))}catch(e){return null}}else v=this.files.get(id)||null;
     if(v&&v.b instanceof ArrayBuffer)return new Blob([v.b],{type:v.t||byteType(new Uint8Array(v.b,0,Math.min(12,v.b.byteLength)))||''});
     return v},
-  async delFile(id){MEMF.delete(id);MEMF.delete('tx-'+id);const ids=/^pg-/.test(id)?[id,'tx-'+id]:[id];TXC.delete(id);for(const k of ids){if(this.db){try{await this.tx('files','readwrite',s=>s.delete(k))}catch(e){}}this.files.delete(k)}},
+  async delFile(id){MEMF.delete(id);MEMF.delete('tx-'+id);const ids=/^pg-/.test(id)?[id,'tx-'+id,'ty-'+id]:[id];TXC.delete(id);for(const k of ids){if(this.db){try{await this.tx('files','readwrite',s=>s.delete(k))}catch(e){}}this.files.delete(k)}},
 };
 
 /* ================= state ================= */
@@ -1730,21 +1968,150 @@ function syncPill(){
   for(const id of ['sync1','sync2']){const el=document.getElementById(id);if(el){el.className='pill '+cls;el.lastElementChild.textContent=id==='sync2'?short[txt]||txt:txt;el.title=txt}}
 }
 
-/* ================= Claude inside the page ================= */
+/* ================= AI: Google Gemini, called straight from this browser with your own free key =================
+   The key lives only in this browser's localStorage (never in backups or any cloud copy). Every AI feature (marking,
+   custom questions, Retry, the Maths tutor, explanations, diagrams) goes through SAMPLE, which talks to the Gemini API
+   and answers in the shape the rest of the page expects: SAMPLE(prompt,o) gives {text}, SAMPLE.json(prompt,o) gives the
+   parsed JSON. o: {signal, modelTier:'quick'|'default'|'complex', images:[Blob], onText({text})}. */
 let SAMPLE=null,SLIM=null,DL=null,aiReady=false,TTS=null;const SPK={on:null,engine:null,off:false};
-async function initCaps(){
-  const c=window.claude;
-  if(!c||typeof c.use!=='function'){aiReady=true;return}
-  try{DL=await c.use('downloads')}catch(e){DL=null}
-  try{SAMPLE=await c.use('sample');if(SAMPLE){SLIM=await SAMPLE.limits().catch(()=>null)}}catch(e){SAMPLE=null}
-  aiReady=true;
-  try{TTS=await c.use('tts');if(TTS&&TTS.setRate)TTS.setRate(S.pref.rate||1).catch(()=>{})}catch(e){TTS=null}
+const GKEY='study:gemini-key',GMOD='study:gemini-model',GCOOL='study:gemini-cool';
+/* gemini-2.5-flash is deprecated: since 1 December 2026 Google answers its requests with gemini-3.5-flash-lite, and new
+   keys may not reach it at all. Automatic uses 3.8 Flash for marking and writing (best, but a small free daily allowance)
+   and 3.5 Flash-Lite for quick jobs (a large allowance), and moves on when a model is used up or unavailable. */
+const GM_LIST=[['auto','Automatic (recommended)','3.8 Flash for marking and writing, 3.5 Flash-Lite for quick jobs. Switches model when a free daily limit is used up.'],['gemini-3.8-flash','Gemini 3.8 Flash','Best quality, smallest free daily allowance.'],['gemini-3.5-flash-lite','Gemini 3.5 Flash-Lite','Fastest, largest free daily allowance.'],['gemini-2.5-flash','Gemini 2.5 Flash','Deprecated: Google now answers these with 3.5 Flash-Lite.']];
+const GM_AUTO={complex:['gemini-3.8-flash','gemini-3.5-flash-lite','gemini-2.5-flash'],default:['gemini-3.8-flash','gemini-3.5-flash-lite','gemini-2.5-flash'],quick:['gemini-3.5-flash-lite','gemini-3.8-flash','gemini-2.5-flash']};
+const lsGet=(k,d='')=>{try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}};
+const lsSet=(k,v)=>{try{if(v==null||v==='')localStorage.removeItem(k);else localStorage.setItem(k,v);return true}catch(e){return false}};
+/* free daily limits reset at midnight Pacific time (8am in the UK) */
+function pacificReset(){
+  const now=new Date();let secs=0;
+  try{const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',hourCycle:'h23',hour:'2-digit',minute:'2-digit',second:'2-digit'}).formatToParts(now).map(x=>[x.type,x.value]));secs=(+p.hour%24)*3600+(+p.minute)*60+(+p.second)}catch(e){secs=((now.getUTCHours()+16)%24)*3600+now.getUTCMinutes()*60}
+  return now.getTime()+(86400-secs)*1000+60000;
 }
-
+const blobB64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).replace(/^data:[^,]*,/,''));r.onerror=()=>rej(r.error);r.readAsDataURL(b)});
+const sleepFor=(ms,signal)=>new Promise((res,rej)=>{if(signal&&signal.aborted){rej({code:'cancelled',message:'Stopped.'});return}const t=setTimeout(res,ms);if(signal)signal.addEventListener('abort',()=>{clearTimeout(t);rej({code:'cancelled',message:'Stopped.'})},{once:true})});
+const GEM={noThink:{},last:'',
+  key:()=>lsGet(GKEY).trim(),
+  pick:()=>lsGet(GMOD,'auto')||'auto',
+  cool(){try{return JSON.parse(lsGet(GCOOL,'{}'))||{}}catch(e){return{}}},
+  chain(tier){
+    const p=this.pick(),auto=GM_AUTO[tier]||GM_AUTO.default,list=p==='auto'?auto:[p,...auto.filter(m=>m!==p)];
+    const c=this.cool(),now=Date.now(),ok=list.filter(m=>!(c[m]>now));return ok.length?ok:list;
+  },
+  rest(model){const c=this.cool();c[model]=pacificReset();for(const k of Object.keys(c))if(c[k]<Date.now())delete c[k];lsSet(GCOOL,JSON.stringify(c))},
+  err(status,body,model){
+    let e={};try{e=JSON.parse(body).error||{}}catch(x){}
+    const msg=String(e.message||body||('HTTP '+status)).slice(0,300),det=Array.isArray(e.details)?e.details:[],all=msg+' '+JSON.stringify(det);
+    if(/API[_ ]?key not valid|API_KEY_INVALID|API key expired|API_KEY_EXPIRED/i.test(all))return{code:'bad_key',message:msg};
+    if(status===401||status===403)return{code:/leaked|API[_ ]?key/i.test(all)?'bad_key':'forbidden',message:msg};
+    if(status===404)return{code:'no_model',message:msg,model};
+    if(status===429){
+      const daily=det.flatMap(d=>d.violations||[]).some(v=>/PerDay/i.test(String(v.quotaId||'')+String(v.quotaMetric||'')))||/per day|daily/i.test(msg);
+      const ri=det.find(d=>/RetryInfo/.test(d['@type']||'')),wait=ri?parseFloat(ri.retryDelay)||0:0;
+      return{code:daily?'quota_day':'rate_limited',message:msg,wait,model};
+    }
+    if(status===400&&/thinking/i.test(msg))return{code:'no_thinking',message:msg,model};
+    if(status===400&&/too large|exceeds|token count|payload size/i.test(msg))return{code:'prompt_too_large',message:msg};
+    if(status===400&&/image|inline_data|mime/i.test(msg))return{code:'image_rejected',message:msg};
+    if(status===400)return{code:'invalid_request',message:msg};
+    if(status===413)return{code:'prompt_too_large',message:msg};
+    return{code:'upstream_error',message:msg,status};
+  },
+  textOf(o){const c=o&&Array.isArray(o.candidates)?o.candidates[0]:null;return c&&c.content&&Array.isArray(c.content.parts)?c.content.parts.filter(p=>!p.thought&&typeof p.text==='string').map(p=>p.text).join(''):''},
+  async call(model,prompt,o,json,parts64){
+    const gc={};if(json)gc.responseMimeType='application/json';
+    if(o.modelTier==='quick'&&/^gemini-3/.test(model)&&!this.noThink[model])gc.thinkingConfig={thinkingLevel:'low'};
+    const body=JSON.stringify({contents:[{role:'user',parts:[{text:prompt},...parts64]}],generationConfig:gc});
+    const stream=typeof o.onText==='function';
+    const url='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+(stream?':streamGenerateContent?alt=sse':':generateContent');
+    let res;
+    try{res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':this.key()},body,signal:o.signal})}
+    catch(e){if(e&&e.name==='AbortError')throw{code:'cancelled',message:'Stopped.'};throw{code:'network',message:String(e&&e.message||e)}}
+    if(!res.ok)throw this.err(res.status,await res.text().catch(()=>''),model);
+    let text='',fin='',block='';
+    const take=d=>{if(d.error)throw this.err(d.error.code||500,JSON.stringify({error:d.error}),model);const c=d.candidates&&d.candidates[0];if(c&&c.finishReason)fin=c.finishReason;if(d.promptFeedback&&d.promptFeedback.blockReason)block=d.promptFeedback.blockReason;return this.textOf(d)};
+    if(stream&&res.body&&res.body.getReader){
+      const rd=res.body.getReader(),dec=new TextDecoder();let buf='';
+      try{for(;;){const{done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
+        while((i=buf.indexOf('\n'))>=0){const ln=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!ln.startsWith('data:'))continue;const raw=ln.slice(5).trim();if(!raw||raw==='[DONE]')continue;let d;try{d=JSON.parse(raw)}catch(x){continue}
+          const t=take(d);if(t){text+=t;try{o.onText({text})}catch(x){}}}}}
+      catch(e){if(e&&e.name==='AbortError')throw{code:'cancelled',message:'Stopped.'};throw e&&e.code?e:{code:'network',message:String(e&&e.message||e)}}
+    }else{let d;try{d=await res.json()}catch(e){if(e&&e.name==='AbortError')throw{code:'cancelled',message:'Stopped.'};throw{code:'upstream_error',message:'Gemini sent back a reply that could not be read.'}}text=take(d)}
+    if(!text.trim()){
+      if(block||/SAFETY|PROHIBITED|BLOCKLIST|SPII|RECITATION/.test(fin))throw{code:'refused',message:'Gemini declined this request'+(block||fin?' ('+(block||fin).toLowerCase().replace(/_/g,' ')+')':'')+'.'};
+      throw{code:'empty_completion',message:'Gemini sent back an empty reply'+(fin?' ('+fin+')':'')+'.'};
+    }
+    if(json&&fin==='MAX_TOKENS')throw{code:'invalid_json',text,message:'The reply was cut short.'};
+    return text;
+  },
+  /* tries each model in turn: waits out a per-minute limit, and skips a model whose free daily allowance is used up or that this key cannot use */
+  async run(prompt,o={},json=false){
+    if(!this.key())throw{code:'no_key',message:AIERR.no_key};
+    const parts64=[];for(const b of o.images||[])parts64.push({inline_data:{mime_type:imgType(b),data:await blobB64(b)}});
+    let last=null;const tier=o.modelTier||'default';
+    for(const model of this.chain(tier)){
+      for(let k=0;k<4;k++){
+        if(o.signal&&o.signal.aborted)throw{code:'cancelled',message:'Stopped.'};
+        try{const t=await this.call(model,prompt,o,json,parts64);this.last=model;return t}
+        catch(e){
+          if(!e||typeof e!=='object')e={code:'upstream_error',message:String(e)};
+          if(e.code==='cancelled')throw e;last=e;
+          if(e.code==='no_thinking'){this.noThink[model]=1;continue}
+          if(e.code==='rate_limited'&&k<2){const w=Math.min(60,Math.max(5,Math.ceil(e.wait||10)));gemWaitNote(`Gemini's free per-minute limit was reached. Waiting ${w} s…`);try{await sleepFor(w*1000+400,o.signal)}finally{gemWaitNote('')}continue}
+          if((e.code==='upstream_error'||e.code==='network'||e.code==='empty_completion')&&k<2){await sleepFor(1200*(k+1),o.signal);continue}
+          break;
+        }
+      }
+      if(last&&last.code==='quota_day'){this.rest(last.model||model);continue}
+      if(last&&['no_model','rate_limited','upstream_error','empty_completion','forbidden'].includes(last.code))continue;
+      throw last;
+    }
+    throw last||{code:'upstream_error',message:'No Gemini model answered.'};
+  }
+};
+const imgType=b=>b&&/^image\/(png|jpeg|webp|heic|heif)$/.test(b.type||'')?b.type:'image/jpeg';
+/* while a rate limit is waited out, the busy box says so */
+let GWAIT='';function gemWaitNote(t){if(!BUSY)return;if(t){GWAIT=GWAIT||BUSY.label;BUSY.label=t}else if(GWAIT){BUSY.label=GWAIT;GWAIT=''}showBusy()}
+function gemSample(){
+  const f=async(prompt,o={})=>({text:await GEM.run(prompt,o,false)});
+  f.json=async(prompt,o={})=>{const t=await GEM.run(prompt,o,true),v=parseLoose(t);if(v===undefined)throw{code:'invalid_json',text:t,message:'The reply was not valid JSON.'};return v};
+  f.limits=async()=>({images:{maxCount:20,maxInputBytes:13e6,maxImageBytes:4.5e6},maxPromptBytes:700000});
+  return f;
+}
+async function gemSync(){SAMPLE=GEM.key()?gemSample():null;SLIM=SAMPLE?await SAMPLE.limits():null}
+async function initCaps(){
+  await gemSync();
+  const c=window.claude;
+  if(c&&typeof c.use==='function'){
+    try{DL=await c.use('downloads')}catch(e){DL=null}
+    try{TTS=await c.use('tts')}catch(e){TTS=null}
+  }
+  if(!TTS)TTS=browserTTS();
+  try{if(TTS&&TTS.setRate)TTS.setRate(S.pref.rate||1).catch(()=>{})}catch(e){}
+  aiReady=true;
+}
+/* reading aloud with the voices built into this device, when the page is not inside Claude */
+function browserTTS(){
+  const ss=window.speechSynthesis;if(!ss||typeof SpeechSynthesisUtterance==='undefined')return null;
+  let rate=1,stop=false;
+  const pickVoice=()=>{const v=ss.getVoices()||[];return v.find(x=>/^en-GB/i.test(x.lang)&&/(premium|enhanced|natural|Daniel|Serena|Kate|Google UK)/i.test(x.name))||v.find(x=>/^en-GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null};
+  return{
+    setRate:async r=>{rate=+r||1},
+    stop:async()=>{stop=true;ss.cancel()},
+    speak:(items,opt)=>new Promise((res,rej)=>{
+      stop=false;ss.cancel();const list=(items||[]).map(i=>i&&i.text).filter(Boolean);let k=0;
+      const next=()=>{if(stop){rej({code:'stopped'});return}if(k>=list.length){res();return}
+        const u=new SpeechSynthesisUtterance(list[k++]),v=pickVoice();if(v)u.voice=v;u.lang=v?v.lang:'en-GB';u.rate=(opt&&opt.rate)||rate;
+        u.onend=next;u.onerror=e=>{if(stop||e.error==='interrupted'||e.error==='canceled')rej({code:'stopped'});else if(e.error==='not-allowed')rej({code:'no_gesture'});else rej({code:'failed'})};
+        ss.speak(u)};
+      next();
+    })
+  };
+}
 const canAI=()=>!!SAMPLE;
 const canImages=()=>!!(SAMPLE&&SLIM&&SLIM.images);
 const maxImgs=()=>Math.max(1,Math.min(20,(SLIM&&SLIM.images&&SLIM.images.maxCount)||1));
-const AIERR={not_granted:'Claude access was declined for this page. Reload the page to be asked again.',sampling_disabled:'Claude is not available for this account.',rate_limited:'Claude is busy or your usage limit has been reached. Try again in a little while.',session_expired:'Please sign in to Claude again, then retry.',image_rejected:'Claude could not open one of the page images, even after they were redrawn.',images_unavailable:'Sending images to Claude is not available here.',refused:'Claude declined this request. Try rewording or a different image.',empty_completion:'Claude returned nothing. Try again.',invalid_json:'Claude’s reply could not be read. Try again.',prompt_too_large:'That was too much to send at once. Try fewer pages.',upstream_error:'Something went wrong reaching Claude. Try again.',cancelled:'Stopped.'};
+const AIERR={no_key:'This needs your free Gemini API key. Add it in Settings, under Gemini AI.',unavailable:'This needs your free Gemini API key. Add it in Settings, under Gemini AI.',bad_key:'Gemini did not accept your API key. Check or replace it in Settings.',forbidden:'Gemini refused this request for your key.',quota_day:'Today’s free Gemini allowance is used up for every model. It resets at 8am UK time.',no_model:'That Gemini model isn’t available to your key. Choose Automatic in Settings.',network:'Gemini could not be reached. Check your internet connection and try again.',rate_limited:'Gemini is busy or the free per-minute limit was reached. Wait a minute and try again.',image_rejected:'Gemini could not open one of the page images.',images_unavailable:'Sending images to Gemini is not available here.',refused:'Gemini declined this request. Try rewording or a different image.',empty_completion:'Gemini returned nothing. Try again.',invalid_json:'Gemini’s reply could not be read. Try again.',prompt_too_large:'That was too much to send at once. Try fewer pages.',invalid_request:'Gemini could not process this request.',upstream_error:'Something went wrong reaching Gemini. Try again.',cancelled:'Stopped.'};
 /* a fresh in-memory copy of each saved page, typed from its bytes */
 async function sendable(ids){
   const out=[];
@@ -1771,7 +2138,7 @@ async function fitImages(blobs){
 const aiErr=e=>{
   if(e&&(e.code==='image_bad'||e.code==='nomatch'||e.code==='noanswer'))return e.message;
   const m=AIERR[e&&e.code]||('Something went wrong: '+(e&&e.message||'unknown error'));
-  return e&&e.message&&AIERR[e.code]&&/^(image_rejected|upstream_error|invalid_request|transform_error|prompt_too_large)$/.test(e.code)?m+' (Details: '+String(e.message).slice(0,160)+')':m;
+  return e&&e.message&&AIERR[e.code]&&/^(image_rejected|upstream_error|invalid_request|transform_error|prompt_too_large|forbidden|no_model)$/.test(e.code)?m+' (Details: '+String(e.message).slice(0,160)+')':m;
 };
 let BUSY=null,busyTimer=null;
 /* Claude's JSON replies, read leniently: code fences, words around the JSON, stray new lines inside strings,
@@ -1819,7 +2186,7 @@ const deepClean=v=>typeof v==='string'?delatex(unEsc(v)):Array.isArray(v)?v.map(
 const MATHFMT='\n\nWrite any maths as plain text with Unicode symbols (log₂ x, x², √x, ½, ×, ÷, ≤, π), never LaTeX such as \\frac or \\log.';
 const REDO='\n\nIMPORTANT: your previous reply to this could not be read, because it was not complete, valid JSON. Reply again with ONLY the JSON object and nothing before or after it. Keep every text field short (any worked example under 120 words), leave any diagram field empty, write maths as plain text with Unicode symbols, never LaTeX, and close every bracket and quote.';
 async function ai(task,prompt,opt={}){
-  if(!SAMPLE)throw{code:'unavailable',message:'Claude is only available when this page is opened inside Claude.'};
+  if(!SAMPLE)throw{code:'no_key',message:AIERR.no_key};
   const ctl=new AbortController();
   BUSY={label:opt.label||'Thinking…',start:Date.now(),ctl,el:opt.busy||null};showBusy();
   try{
@@ -1854,7 +2221,7 @@ async function ai(task,prompt,opt={}){
     catch(e){
       // an unreadable reply (cut short, or not quite JSON) is asked for once more, more simply
       if(!(e&&e.code==='invalid_json')||opt.text||ctl.signal.aborted)throw e;
-      BUSY.label='Asking Claude again for a clearer reply…';showBusy();o.cache=false;
+      BUSY.label='Asking Gemini again for a clearer reply…';showBusy();o.cache=false;
       return await once(REDO);
     }
   }finally{if(!BUSY||BUSY.ctl===ctl){BUSY=null;clearInterval(busyTimer);hideBusy()}}
@@ -1905,7 +2272,7 @@ async function sniff(file){
   return null;
 }
 /* the text a PDF page carries (what Claude reads alongside the picture when you send it a PDF) */
-async function readText(pg){
+async function readText(pg,pos){
   try{
     const tc=await pg.getTextContent();
     const it=tc.items.filter(t=>typeof t.str==='string'&&t.str.trim()&&t.transform).map(t=>({s:t.str,x:t.transform[4],y:t.transform[5],w:t.width||0,h:Math.abs(t.transform[3])||t.height||10}));
@@ -1917,6 +2284,7 @@ async function readText(pg){
       L.items.sort((a,b)=>a.x-b.x);let line='',end=null;
       for(const t of L.items){if(end!==null){const gap=t.x-end;if(gap>t.h*3)line+='   ';else if(gap>t.h*.18&&!/\s$/.test(line)&&!/^\s/.test(t.s))line+=' '}line+=t.s;end=t.x+t.w}
       if(prevY!==null&&prevY-L.y>L.h*2.2)out.push('');
+      if(pos){const v=pg.view||[0,0,1,1],H=(v[3]-v[1])||1;pos.push([Math.round(Math.max(0,Math.min(1,(v[3]-L.y-L.h*1.05)/H))*1000)/1000,line.trim().slice(0,160)])}
       out.push(line.replace(/[ \t ]{4,}/g,'   ').replace(/(\S)[ \t ]{2}(\S)/g,'$1 $2').trim());prevY=L.y;
     }
     return out.join('\n').replace(/\n{3,}/g,'\n\n').trim();
@@ -1954,10 +2322,11 @@ async function filesToPages(files,onProg){
           const pg=await doc.getPage(p),v0=pg.getViewport({scale:1}),k=1700/Math.max(v0.width,v0.height),vp=pg.getViewport({scale:k});
           const c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);
           const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
-          const txt=await readText(pg);
+          const pos=[],txt=await readText(pg,pos);
           try{await pg.render({canvasContext:g,viewport:vp}).promise}catch(e){if(!hasText(txt))throw e}
           const id='pg-'+uid();await Store.putFile(id,await canvasBlob(c,.86));
           if(txt){await Store.putFile('tx-'+id,new Blob([txt],{type:'text/plain'}));TXC.set(id,txt);if(hasText(txt))withText++}
+          if(pos.length)try{await Store.putFile('ty-'+id,new Blob([JSON.stringify(pos)],{type:'application/json'}))}catch(e){}
           ids.push(id);onProg&&onProg(++n,f.name+' · page '+p+' of '+last);
           pg.cleanup&&pg.cleanup();
         }catch(e){failed++}
@@ -2133,6 +2502,7 @@ ONROUTE.push(sfxSync);
    and, before any button acts, drawn as a JPEG page ('pg-pen-'+key+'-…') that sits in the answer's list of images, so
    marking reads it like a photo. Only a pencil, stylus or mouse writes; a finger scrolls, and a resting palm is ignored. */
 const isPen=id=>/^pg-pen-/.test(id);
+const PT_IC={pen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16l-1 4z"/></svg>',erase:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 20h12M5.5 14.5l8-8a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L11 19H8.5L5.5 16a1 1 0 0 1 0-1.5z"/><path d="M9 11l5 5"/></svg>',undo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>',redo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>'};
 const photosOnly=ids=>(ids||[]).filter(id=>!isPen(id));
 const PAD_W=1000,PAD_H0=640,PAD_MORE=480,PAD_ER=14;
 /* pen colours (k is the default) and sizes; a stroke keeps the colour and width it was drawn with */
@@ -2151,9 +2521,9 @@ function padHtml(obj,list,save,own,label,auto=true,send=true){
   const k=obj.pen,P=PADM[k];PADB[k]={obj,list,save,own};
   const has=(obj[list]||[]).some(id=>id.startsWith('pg-pen-'+k+'-'))||(P&&P.s.length);
   return`<details class="pend" data-pad="${k}" ${has||(auto&&S.pref.penOpen)?'open':''}><summary><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16l-1 4z"/><path d="M14 6l3 3"/></svg><span>${label||'Write it on screen'}</span><span class="caret">›</span></summary>
-   <div class="padbar" role="toolbar" aria-label="Writing tools"><div class="seg"><button type="button" data-pt="pen" aria-pressed="true">Pen</button><button type="button" data-pt="erase" aria-pressed="false">Eraser</button></div>${padOpts()}<button type="button" class="btn sm quiet" data-pt="undo" disabled>Undo</button><button type="button" class="btn sm quiet" data-pt="clear" disabled>Clear</button><span class="grow"></span><button type="button" class="btn sm quiet" data-pt="fit" hidden>Zoom 100%</button><button type="button" class="btn sm quiet" data-pt="more">More space</button></div>
+   <div class="padbar" role="toolbar" aria-label="Writing tools"><div class="seg"><button type="button" data-pt="pen" aria-pressed="true">${PT_IC.pen}Pen</button><button type="button" data-pt="erase" aria-pressed="false">${PT_IC.erase}Eraser</button></div>${padOpts()}<button type="button" class="btn sm quiet" data-pt="undo" disabled title="Undo (⌘Z)">${PT_IC.undo}Undo</button><button type="button" class="btn sm quiet pt-redo" data-pt="redo" disabled aria-label="Redo" title="Redo (⇧⌘Z)">${PT_IC.redo}</button><button type="button" class="btn sm quiet" data-pt="clear" disabled>Clear</button><span class="grow"></span><button type="button" class="btn sm quiet" data-pt="fit" hidden>Zoom 100%</button><button type="button" class="btn sm quiet" data-pt="more">More space</button></div>
    <div class="padbox"><canvas class="pad" role="img" aria-label="Writing area"></canvas></div>
-   <p class="small mut padnote">Write with your Apple Pencil, or a mouse. Pinch with two fingers to zoom in and write smaller. One finger scrolls, or moves around when you're zoomed in. ${send?'What you write here is sent with your answer.':'It stays on this device, so you can check it against the mark scheme.'}</p></details>`;
+   <p class="small mut padnote">Write with your Apple Pencil, or a mouse. Rest your hand on the screen as you write: only the pencil draws. Pinch with two fingers to zoom in and write smaller; one finger scrolls. The eraser rubs out just the ink under it. ${send?'What you write here is sent with your answer.':'It stays on this device, so you can check it against the mark scheme.'}</p></details>`;
 }
 function padOpts(){
   const c=penC(),w=penW();
@@ -2162,7 +2532,7 @@ function padOpts(){
 /* points are in pad units: the pad is always 1000 wide */
 function padLoad(k){
   if(PADM[k])return PADM[k].ready;
-  const P=PADM[k]={h:PAD_H0,s:[],ops:[],tool:'pen',ready:null,saved:false,z:1,ox:0,oy:0};
+  const P=PADM[k]={h:PAD_H0,s:[],ops:[],redo:[],tool:'pen',ready:null,saved:false,z:1,ox:0,oy:0};
   P.ready=Store.getFile('pd-'+k).then(b=>b&&b.text?b.text():null).then(t=>{if(!t)return;const d=JSON.parse(t);if(Array.isArray(d.s)&&!P.s.length){P.s=d.s.map(asStroke).filter(Boolean);P.h=Math.max(PAD_H0,+d.h||PAD_H0);P.saved=true}}).catch(()=>{});
   return P.ready;
 }
@@ -2175,22 +2545,44 @@ function padChanged(k){
 function padTools(el,P){
   for(const x of el.querySelectorAll('[data-pt=pen],[data-pt=erase]'))x.setAttribute('aria-pressed',String(x.dataset.pt===P.tool));
   el.querySelector('[data-pt=undo]').disabled=!P.ops.length;el.querySelector('[data-pt=clear]').disabled=!P.s.length;
-  el.querySelector('canvas').classList.toggle('erasing',P.tool==='erase');
+  const rd=el.querySelector('[data-pt=redo]');if(rd)rd.disabled=!(P.redo&&P.redo.length);
+  el.querySelector('canvas.pad').classList.toggle('erasing',P.tool==='erase');
   const fit=el.querySelector('[data-pt=fit]');if(fit){const z=P.z||1;fit.hidden=z<1.02;fit.textContent='Zoom '+Math.round(z*100)+'% · Reset'}
   const c=penC(),w=penW();
   for(const x of el.querySelectorAll('[data-pt=col]'))x.setAttribute('aria-pressed',String(x.dataset.v===c));
   for(const x of el.querySelectorAll('[data-pt=wid]')){x.setAttribute('aria-pressed',String(+x.dataset.v===w));const i=x.querySelector('i');if(i)i.style.background=inkOf(c)}
 }
-function strokeOn(g,st,sc){
-  const a=st.p,n=a.length/3;if(!n)return;
-  g.fillStyle=g.strokeStyle=inkOf(st.c);g.lineCap='round';g.lineJoin='round';
-  if(n===1){g.beginPath();g.arc(a[0]*sc,a[1]*sc,Math.max(.6,a[2]*sc/2),0,7);g.fill();return}
-  let px=a[0],py=a[1];
+/* ---------- ink: each stroke is drawn as one filled shape ----------
+   A circle at every point, joined to the next by the two outer tangents, all filled together. Widths can change from
+   point to point without steps, joins are always round, and long gaps between points are filled with a Catmull-Rom curve,
+   so fast writing stays smooth. Every shape winds the same way, so the fill is their union with no holes. */
+function inkPath(g,a,sc){
+  const n=a.length/3;if(!n)return;
+  const P=i=>{i=i<0?0:i>=n?n-1:i;return[a[i*3],a[i*3+1],Math.max(.35,a[i*3+2]/2)]};
+  const dot=(x,y,r)=>{g.moveTo((x+r)*sc,y*sc);g.arc(x*sc,y*sc,r*sc,0,6.283185307)};
+  const quad=(x0,y0,r0,x1,y1,r1)=>{
+    const dx=x1-x0,dy=y1-y0,d=Math.hypot(dx,dy);if(d<1e-4||d<=Math.abs(r1-r0))return;
+    const ux=dx/d,uy=dy/d,k=(r0-r1)/d,h=Math.sqrt(Math.max(0,1-k*k)),ax=k*ux-h*uy,ay=k*uy+h*ux,bx=k*ux+h*uy,by=k*uy-h*ux;
+    const v=[x0+ax*r0,y0+ay*r0,x1+ax*r1,y1+ay*r1,x1+bx*r1,y1+by*r1,x0+bx*r0,y0+by*r0];
+    let A=0;for(let j=0;j<8;j+=2){const k2=(j+2)%8;A+=v[j]*v[k2+1]-v[k2]*v[j+1]}
+    if(A<0){g.moveTo(v[6]*sc,v[7]*sc);g.lineTo(v[4]*sc,v[5]*sc);g.lineTo(v[2]*sc,v[3]*sc);g.lineTo(v[0]*sc,v[1]*sc)}
+    else{g.moveTo(v[0]*sc,v[1]*sc);g.lineTo(v[2]*sc,v[3]*sc);g.lineTo(v[4]*sc,v[5]*sc);g.lineTo(v[6]*sc,v[7]*sc)}
+    g.closePath();
+  };
+  let q=P(0);dot(q[0],q[1],q[2]);
   for(let i=1;i<n;i++){
-    const x=a[i*3],y=a[i*3+1],w=a[i*3+2],mx=i<n-1?(x+a[i*3+3])/2:x,my=i<n-1?(y+a[i*3+4])/2:y;
-    g.lineWidth=Math.max(.6,w*sc);g.beginPath();g.moveTo(px*sc,py*sc);g.quadraticCurveTo(x*sc,y*sc,mx*sc,my*sc);g.stroke();px=mx;py=my;
+    const p=P(i),seg=Math.hypot(p[0]-q[0],p[1]-q[1]);
+    if(seg>2.6){
+      const A0=P(i-2),A1=q,A2=p,A3=P(i+1),steps=Math.min(16,Math.ceil(seg/2.2));let lx=A1[0],ly=A1[1],lr=A1[2];
+      for(let s=1;s<=steps;s++){const t=s/steps,t2=t*t,t3=t2*t;
+        const x=.5*(2*A1[0]+(A2[0]-A0[0])*t+(2*A0[0]-5*A1[0]+4*A2[0]-A3[0])*t2+(3*A1[0]-A0[0]-3*A2[0]+A3[0])*t3);
+        const y=.5*(2*A1[1]+(A2[1]-A0[1])*t+(2*A0[1]-5*A1[1]+4*A2[1]-A3[1])*t2+(3*A1[1]-A0[1]-3*A2[1]+A3[1])*t3);
+        const r=A1[2]+(A2[2]-A1[2])*t;quad(lx,ly,lr,x,y,r);dot(x,y,r);lx=x;ly=y;lr=r}
+    }else{quad(q[0],q[1],q[2],p[0],p[1],p[2]);dot(p[0],p[1],p[2])}
+    q=p;
   }
 }
+function strokeOn(g,st,sc){const a=st.p;if(!a||!a.length)return;g.fillStyle=inkOf(st.c);g.beginPath();inkPath(g,a,sc);g.fill('nonzero')}
 /* zoom: z (1 to 4) and the pad point (ox, oy) at the top-left of the canvas; strokes are redrawn sharp at every zoom */
 function padView(g,P,sc){const z=P.z||1;g.setTransform(z,0,0,z,-z*(P.ox||0)*sc,-z*(P.oy||0)*sc)}
 function padDraw(cv,P){
@@ -2204,26 +2596,63 @@ function padZoom(cv,P,z,ox,oy){
   if(!P.raf)P.raf=requestAnimationFrame(()=>{P.raf=0;padDraw(cv,P);const el=cv.closest('details.pend');if(el)padTools(el,P)});
 }
 function padSize(el){
-  const k=el.dataset.pad,P=PADM[k],cv=el.querySelector('canvas');if(!P||!cv)return;
+  const k=el.dataset.pad,P=PADM[k],cv=el.querySelector('canvas.pad'),wet=el.querySelector('canvas.wet');if(!P||!cv)return;
   const w=cv.clientWidth;if(!w)return;const dpr=Math.min(3,window.devicePixelRatio||1),h=P.h*w/PAD_W;
-  cv.style.height=h+'px';cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);padDraw(cv,P);
+  cv.style.height=h+'px';cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
+  if(wet){wet.style.width=w+'px';wet.style.height=h+'px';wet.style.left=(cv.offsetLeft+cv.clientLeft)+'px';wet.style.top=(cv.offsetTop+cv.clientTop)+'px';wet.width=cv.width;wet.height=cv.height}
+  padDraw(cv,P);
 }
+/* the eraser is precise: it removes only the ink under it, splitting a stroke where it passes through */
+function eraseAt(P,x,y,rr){
+  let hit=false;const out=[];
+  for(const st of P.s){
+    const a=st.p,n=a.length/3;let near=false;
+    for(let j=0;j<a.length;j+=3){if(Math.abs(a[j]-x)<rr+a[j+2]+40&&Math.abs(a[j+1]-y)<rr+a[j+2]+40){near=true;break}}
+    if(!near){out.push(st);continue}
+    const gone=new Uint8Array(n),cut=new Uint8Array(n);let any=false;
+    for(let i=0;i<n;i++){const px=a[i*3],py=a[i*3+1],r=rr+a[i*3+2]/2;if((px-x)*(px-x)+(py-y)*(py-y)<r*r){gone[i]=1;any=true}}
+    for(let i=0;i+1<n;i++){if(gone[i]||gone[i+1]){cut[i]=1;continue}
+      const x0=a[i*3],y0=a[i*3+1],x1=a[i*3+3],y1=a[i*3+4],dx=x1-x0,dy=y1-y0,L=dx*dx+dy*dy,t=L?Math.max(0,Math.min(1,((x-x0)*dx+(y-y0)*dy)/L)):0,cx=x0+t*dx-x,cy=y0+t*dy-y,r=rr+Math.max(a[i*3+2],a[i*3+5])/2;
+      if(cx*cx+cy*cy<r*r){cut[i]=1;any=true}}
+    if(!any){out.push(st);continue}
+    hit=true;let run=[];
+    for(let i=0;i<n;i++){if(!gone[i])run.push(a[i*3],a[i*3+1],a[i*3+2]);if(gone[i]||cut[i]||i===n-1){if(run.length>=6||(run.length===3&&n===1))out.push({c:st.c,p:run});run=[]}}
+  }
+  if(hit)P.s=out;return hit;
+}
+/* undo and redo keep whole snapshots of the list of strokes (strokes themselves never change), so every action undoes exactly */
+function padRecord(P,before){if(before===P.s)return;P.ops.push({b:before,a:P.s});if(P.ops.length>300)P.ops.shift();P.redo=[]}
+let LASTPAD=null;
+const PADPEN={seen:false};
 function padSetup(el){
-  const k=el.dataset.pad,cv=el.querySelector('canvas');if(!cv||cv._on)return;cv._on=true;
+  const k=el.dataset.pad,cv=el.querySelector('canvas.pad');if(!cv||cv._on)return;cv._on=true;
+  let wet=el.querySelector('canvas.wet');if(!wet){wet=document.createElement('canvas');wet.className='wet';wet.setAttribute('aria-hidden','true');cv.after(wet)}
+  let wg=null;try{wg=wet.getContext('2d',{desynchronized:true})}catch(e){}if(!wg)wg=wet.getContext('2d');
   padLoad(k).then(()=>{const P=PADM[k],b=PADB[k];
     if(P.s.length&&b&&!(b.obj[b.list]||[]).some(id=>id.startsWith('pg-pen-'+k+'-')))P.dirty=true;
     padSize(el);padTools(el,P)});
   if(window.ResizeObserver){const ro=new ResizeObserver(()=>padSize(el));ro.observe(cv)}
-  const pt=e=>{const r=cv.getBoundingClientRect(),P=PADM[k]||{},z=P.z||1,f=PAD_W/r.width/z,pr=e.pointerType==='pen'?(e.pressure||.5):.5;
-    return[Math.round(((P.ox||0)+(e.clientX-r.left)*f)*10)/10,Math.round(((P.oy||0)+(e.clientY-r.top)*f)*10)/10,Math.round((1.3+2.6*pr)*PEN_W[penW()][1]*10)/10]};
-  let cur=null,er=null,fin=null,lastPen=0,pinch=null;const T=new Map();
-  const ink=()=>{const g=cv.getContext('2d'),P=PADM[k];padView(g,P,cv.width/PAD_W);g.fillStyle=g.strokeStyle=inkOf(cur&&cur.c);return g};
-  const erase=([x,y])=>{const P=PADM[k];let hit=false;const rr=PAD_ER/Math.sqrt(P.z||1);
-    for(let i=P.s.length-1;i>=0;i--){const a=P.s[i].p;for(let j=0;j<a.length;j+=3){if(Math.hypot(a[j]-x,a[j+1]-y)<rr+a[j+2]){er.push({i,a:P.s[i]});P.s.splice(i,1);hit=true;break}}}
-    if(hit)padDraw(cv,P)};
-  /* fingers: one scrolls (or moves the zoomed page), two pinch to zoom; the pencil always writes */
+  let R=null;const rect=()=>{if(!R){const r=cv.getBoundingClientRect();R={left:r.left+cv.clientLeft,top:r.top+cv.clientTop,width:cv.clientWidth||r.width}}return R};
+  /* pressure: a gentle curve, smoothed so it never jumps; tilting the pencil over shades a little wider */
+  let pz=null;
+  const pt=(e,raw)=>{const r=rect(),P=PADM[k]||{},z=P.z||1,f=PAD_W/r.width/z,pen=e.pointerType==='pen';
+    let pr=pen?(e.pressure>0?e.pressure:.5):.5;pr=pz==null||raw?pr:pz+(pr-pz)*.38;if(!raw)pz=pr;
+    const tilt=pen?Math.min(90,Math.hypot(e.tiltX||0,e.tiltY||0)):0,tf=1+.6*Math.max(0,(tilt-35)/55);
+    return[Math.round(((P.ox||0)+(e.clientX-r.left)*f)*10)/10,Math.round(((P.oy||0)+(e.clientY-r.top)*f)*10)/10,Math.round((.9+3.4*Math.pow(Math.max(.02,pr),.8))*tf*PEN_W[penW()][1]*10)/10]};
+  let cur=null,er=null,erB=null,fin=null,lastPen=0,pinch=null,pred=null,hover=null,raf=0,eraseTool=false;const T=new Map();
+  const eraserR=()=>PAD_ER/Math.sqrt((PADM[k]||{}).z||1);
+  const wetDraw=()=>{raf=0;const P=PADM[k];if(!P)return;const sc=wet.width/PAD_W;wg.setTransform(1,0,0,1,0,0);wg.clearRect(0,0,wet.width,wet.height);padView(wg,P,sc);
+    if(cur){const a=pred&&pred.length?cur.p.concat(pred):cur.p;wg.fillStyle=inkOf(cur.c);wg.beginPath();inkPath(wg,a,sc);wg.fill('nonzero')}
+    if(hover){const z=P.z||1;wg.lineWidth=1.5/z;
+      if(hover.erase){wg.beginPath();wg.arc(hover.x*sc,hover.y*sc,eraserR()*sc,0,6.2832);wg.fillStyle='rgba(120,130,150,.12)';wg.fill();wg.strokeStyle='rgba(60,70,90,.65)';wg.stroke()}
+      else if(!cur){wg.beginPath();wg.arc(hover.x*sc,hover.y*sc,Math.max(1.4,PEN_W[penW()][1]*1.6)*sc,0,6.2832);wg.fillStyle=inkOf(penC());wg.globalAlpha=.45;wg.fill();wg.globalAlpha=1}}};
+  const paint=()=>{if(!raf)raf=requestAnimationFrame(wetDraw)};
+  const redraw=()=>{const P=PADM[k];if(P&&!P.rr)P.rr=requestAnimationFrame(()=>{P.rr=0;padDraw(cv,P)})};
+  /* fingers: one scrolls (or moves the zoomed page), two pinch to zoom; the pencil always writes. A touch that lands
+     while the pencil is down or just lifted, or that is as broad as a palm, is ignored for as long as it stays down. */
+  const palm=e=>(e.width>1&&e.height>1&&e.width*e.height>=1100);
   const touchDown=e=>{
-    if(cur||er||Date.now()-lastPen<900)return;
+    if(cur||er||Date.now()-lastPen<1200||palm(e))return;
     T.set(e.pointerId,{x:e.clientX,y:e.clientY});const P=PADM[k];
     if(T.size===2){const[a,b]=[...T.values()];fin=null;pinch={d0:Math.hypot(a.x-b.x,a.y-b.y)||1,z0:P.z||1,mx0:(a.x+b.x)/2,my0:(a.y+b.y)/2,ox0:P.ox||0,oy0:P.oy||0,on:false}}
     else if(T.size===1&&!pinch)fin={id:e.pointerId,x:e.clientX,y:e.clientY};else fin=null;
@@ -2245,51 +2674,72 @@ function padSetup(el){
   cv.addEventListener('pointerdown',e=>{
     const P=PADM[k];if(!P)return;
     if(e.pointerType==='touch'){touchDown(e);return}
-    if(e.button>0)return;
+    const btnErase=e.button===5||(e.buttons&32)===32;
+    if(e.button>0&&!btnErase)return;
     e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(x){}
-    if(e.pointerType==='pen'){lastPen=Date.now();T.clear();pinch=null}fin=null;
-    const p=pt(e);
-    if(P.tool==='erase'){er=[];erase(p);return}
-    cur={c:penC(),p:[...p]};const g=ink();strokeOn(g,cur,cv.width/PAD_W);
+    LASTPAD=el;R=null;pz=null;pred=null;
+    if(e.pointerType==='pen'){lastPen=Date.now();PADPEN.seen=true;T.clear();pinch=null}fin=null;
+    eraseTool=btnErase||P.tool==='erase';
+    const p=pt(e,true);
+    if(eraseTool){er=true;erB=P.s;hover={x:p[0],y:p[1],erase:true};if(eraseAt(P,p[0],p[1],eraserR()))redraw();paint();return}
+    hover=null;cur={c:penC(),p:p};paint();
   });
-  cv.addEventListener('pointermove',e=>{
-    if(e.pointerType==='touch'){touchMove(e);return}
-    if(!cur&&!er)return;
+  const move=e=>{
+    if(e.pointerType==='touch')return;
+    const P=PADM[k];if(!P)return;
+    if(!cur&&!er){/* hovering: a mouse, or an Apple Pencil held just above the screen, shows where it will write or erase */
+      if(e.buttons)return;const p=pt(e,true);hover={x:p[0],y:p[1],erase:P.tool==='erase'};R=null;paint();return}
     if(e.pointerType==='pen')lastPen=Date.now();
-    const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
-    for(const ev of(evs.length?evs:[e])){const p=pt(ev);
-      if(er){erase(p);continue}
-      const q=cur.p,n=q.length;if(Math.hypot(p[0]-q[n-3],p[1]-q[n-2])<.8)continue;
-      q.push(...p);const m=q.length/3,g=ink(),sc=cv.width/PAD_W;
-      if(m>=3){const a=q.slice(-9),mx0=(a[0]+a[3])/2,my0=(a[1]+a[4])/2,mx1=(a[3]+a[6])/2,my1=(a[4]+a[7])/2;g.lineCap='round';g.lineWidth=Math.max(.6,a[5]*sc);g.beginPath();g.moveTo(mx0*sc,my0*sc);g.quadraticCurveTo(a[3]*sc,a[4]*sc,mx1*sc,my1*sc);g.stroke()}
-      else{g.lineCap='round';g.lineWidth=Math.max(.6,p[2]*sc);g.beginPath();g.moveTo(q[0]*sc,q[1]*sc);g.lineTo(p[0]*sc,p[1]*sc);g.stroke()}
+    const evs=e.getCoalescedEvents?e.getCoalescedEvents():[];
+    for(const ev of(evs.length?evs:[e])){
+      if(er){const p=pt(ev,true);hover={x:p[0],y:p[1],erase:true};if(eraseAt(P,p[0],p[1],eraserR()))redraw();continue}
+      const p=pt(ev),q=cur.p,n=q.length;if(Math.hypot(p[0]-q[n-3],p[1]-q[n-2])<.7)continue;q.push(p[0],p[1],p[2]);
     }
-  });
+    if(cur){const pe=e.getPredictedEvents?e.getPredictedEvents():[];pred=[];for(const ev of pe.slice(0,3)){const p=pt(ev,true);pred.push(p[0],p[1],cur.p[cur.p.length-1])}}
+    paint();
+  };
+  /* Chrome on a computer delivers pointer moves sooner as pointerrawupdate; everywhere else pointermove */
+  cv.addEventListener(('onpointerrawupdate' in window)&&!('ontouchstart' in window)?'pointerrawupdate':'pointermove',move);
+  cv.addEventListener('pointermove',e=>{if(e.pointerType==='touch')touchMove(e)});
+  cv.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch'&&!cur&&!er){hover=null;paint()}});
   const end=e=>{
     if(e.pointerType==='touch'){touchUp(e);return}
     const P=PADM[k];if(!P)return;
     if(e.pointerType==='pen')lastPen=Date.now();
-    if(cur){P.s.push(cur);P.ops.push({a:'add'});cur=null;padDraw(cv,P);padChanged(k)}
-    else if(er){if(er.length){P.ops.push({a:'erase',x:er});padChanged(k)}er=null}
+    if(cur){const st=cur;cur=null;pred=null;const before=P.s;P.s=[...P.s,st];padRecord(P,before);
+      const g=cv.getContext('2d');padView(g,P,cv.width/PAD_W);strokeOn(g,st,cv.width/PAD_W);paint();padChanged(k)}
+    else if(er){er=null;if(P.s!==erB){padRecord(P,erB);padChanged(k)}erB=null;if(e.pointerType==='pen'){hover=null}paint()}
+    R=null;
   };
   cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
   cv.addEventListener('contextmenu',e=>e.preventDefault());
-  /* Safari: stop a pencil from scrolling or selecting text; a finger is left alone (it scrolls through the pointer events above) */
+  /* Safari: stop a pencil from scrolling, selecting text or starting Scribble; a finger is left alone (it scrolls through the pointer events above) */
   const stylus=e=>{if([...e.changedTouches].some(t=>t.touchType==='stylus'))e.preventDefault()};
   cv.addEventListener('touchstart',stylus,{passive:false});cv.addEventListener('touchmove',stylus,{passive:false});
+  addEventListener('scroll',()=>{R=null},{passive:true});
+}
+function padUndo(el,redo){
+  const k=el.dataset.pad,P=PADM[k],cv=el.querySelector('canvas.pad');if(!P||!cv)return;
+  if(redo){const o=P.redo.pop();if(!o)return;P.s=o.a;P.ops.push(o)}else{const o=P.ops.pop();if(!o)return;P.s=o.b;P.redo.push(o)}
+  padDraw(cv,P);padChanged(k);
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-pt]');if(!b)return;const el=b.closest('details.pend');if(!el)return;
-  const k=el.dataset.pad,P=PADM[k],cv=el.querySelector('canvas');if(!P)return;e.preventDefault();
+  const k=el.dataset.pad,P=PADM[k],cv=el.querySelector('canvas.pad');if(!P)return;e.preventDefault();LASTPAD=el;
   const t=b.dataset.pt;
   if(t==='pen'||t==='erase'){P.tool=t;padTools(el,P);return}
   if(t==='col'||t==='wid'){S.pref[t==='col'?'penC':'penW']=t==='col'?b.dataset.v:+b.dataset.v;touch(['progress']);P.tool='pen';for(const d of $$('details.pend[data-pad]')){const Q=PADM[d.dataset.pad];if(Q){if(d===el)Q.tool='pen';padTools(d,Q)}}return}
   if(t==='more'){P.h+=PAD_MORE;padSize(el);padStore(k);return}
   if(t==='fit'){padZoom(cv,P,1,0,0);return}
-  if(t==='clear'){if(!P.s.length)return;P.ops.push({a:'clear',s:P.s});P.s=[];padDraw(cv,P);padChanged(k);return}
-  if(t==='undo'){const o=P.ops.pop();if(!o)return;
-    if(o.a==='add')P.s.pop();else if(o.a==='clear')P.s=o.s;else if(o.a==='erase')for(const x of o.x.slice().reverse())P.s.splice(x.i,0,x.a);
-    padDraw(cv,P);padChanged(k)}
+  if(t==='clear'){if(!P.s.length)return;const before=P.s;P.s=[];padRecord(P,before);padDraw(cv,P);padChanged(k);toast('Cleared. Undo brings it back.');return}
+  if(t==='undo'||t==='redo')padUndo(el,t==='redo');
+});
+/* ⌘Z / Ctrl+Z undoes on the writing pad you used last; add Shift (or Ctrl+Y) to redo. Not while typing in a box. */
+document.addEventListener('keydown',e=>{
+  if(!(e.metaKey||e.ctrlKey)||e.altKey)return;const key=e.key.toLowerCase();if(key!=='z'&&key!=='y')return;
+  const ae=document.activeElement;if(ae&&(/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)||ae.isContentEditable))return;
+  const el=LASTPAD&&LASTPAD.isConnected&&LASTPAD.open?LASTPAD:$('#view details.pend[open]');if(!el)return;
+  e.preventDefault();padUndo(el,key==='y'||e.shiftKey);
 });
 document.addEventListener('toggle',e=>{const d=e.target;if(!d.matches||!d.matches('details.pend'))return;
   if(!!S.pref.penOpen!==d.open){S.pref.penOpen=d.open;touch(['progress'])}if(d.open)padSetup(d)},true);
@@ -2422,7 +2872,7 @@ function graphSvg(g){
 }
 function graphHtml(g,cap){
   if(!g)return'';
-  try{return`<figure class="graph">${graphSvg(g)}<figcaption class="small mut">${esc(cap||'Drawn from Claude’s description of the correct graph. Check the key points against the mark scheme.')}</figcaption></figure>`}catch(e){return''}
+  try{return`<figure class="graph">${graphSvg(g)}<figcaption class="small mut">${esc(cap||'Drawn from the AI’s description of the correct graph. Check the key points against the mark scheme.')}</figcaption></figure>`}catch(e){return''}
 }
 
 /* ================= maths figures: Claude gives the exact numbers, the site draws them to scale =================
@@ -2949,8 +3399,9 @@ const lvOpen=(pid,lv)=>lv<=lvTop(pid);
 /* questions on a level that is still locked stay out of every Physics series, the daily mix included */
 const lvOk=id=>!Q[id]||!lvOn(Q[id].p)||qLv(id)<=lvTop(Q[id].p);
 const ptLv=sc=>{const top=lvTop(sc.id);return Math.max(1,Math.min(top,+sc.lv||top))};
-const mcIds=sc=>!sc?[]:sc.k==='daily'?daily(MC.subj).ids.filter(id=>Q[id]):sc.k==='pt'?(lvOn(sc.id)?lvIds(sc.id,ptLv(sc)):BYP[sc.id]||[]):sc.k==='topic'?(BYT[sc.id]||[]).filter(lvOk):mcAll(MC.subj).filter(lvOk);
-const mcLabel=sc=>sc.k==='daily'?'Daily mix':sc.k==='pt'?ptLabel(sc.id)+(lvOn(sc.id)?' · '+LVN[ptLv(sc)]:''):sc.k==='topic'?MCS[MC.subj].topic(TOP[sc.id]):MCS[MC.subj].all;
+const flagIds=subj=>Object.keys(S.pref.flags||{}).filter(id=>Q[id]&&qSubj(id)===subj);
+const mcIds=sc=>!sc?[]:sc.k==='flag'?flagIds(MC.subj):sc.k==='daily'?daily(MC.subj).ids.filter(id=>Q[id]):sc.k==='pt'?(lvOn(sc.id)?lvIds(sc.id,ptLv(sc)):BYP[sc.id]||[]):sc.k==='topic'?(BYT[sc.id]||[]).filter(lvOk):mcAll(MC.subj).filter(lvOk);
+const mcLabel=sc=>sc.k==='flag'?'Flagged questions':sc.k==='daily'?'Daily mix':sc.k==='pt'?ptLabel(sc.id)+(lvOn(sc.id)?' · '+LVN[ptLv(sc)]:''):sc.k==='topic'?MCS[MC.subj].topic(TOP[sc.id]):MCS[MC.subj].all;
 /* ---------- daily mix: 10 questions a day from the weakest subtopics ---------- */
 const DAILY_N=10;
 function seeded(seed){let x=(seed>>>0)||1;return()=>{x^=x<<13;x>>>=0;x^=x>>>17;x^=x<<5;x>>>=0;return x/4294967296}}
@@ -3006,8 +3457,8 @@ VIEWS['physics-mcq']=()=>mcView('physics');
 VIEWS['phil-mcq']=()=>mcView('phil');
 function mcList(){
   const subj=MC.subj,M=MCS[subj],all=mcStats(mcAll(subj)),gen=Object.values(S.gen).filter(q=>PT[q.p]&&PT[q.p].subj===subj).length;
-  const z=S.pref['sess_mc_'+subj],zs=z&&z.scope,zt=!zs?'':zs.k==='daily'?'Daily mix':zs.k==='pt'&&PT[zs.id]?PT[zs.id].title:zs.k==='topic'&&TOP[zs.id]?TOP[zs.id].title:'Everything';
-  return `${zs?`<div class="resume c-${subj} sec"><div><p class="small mut" style="margin:0">Pick up where you left off${z.asked?' · '+z.asked+' answered':''}</p><b>${esc(zt)}</b></div><button class="btn sm" data-act="mcresume">Continue</button></div>`:''}${dailyCard(subj)}<div class="grid g2 sec" style="align-items:stretch">
+  const z=S.pref['sess_mc_'+subj],zs=z&&z.scope,zt=!zs?'':zs.k==='flag'?'Flagged questions':zs.k==='daily'?'Daily mix':zs.k==='pt'&&PT[zs.id]?PT[zs.id].title:zs.k==='topic'&&TOP[zs.id]?TOP[zs.id].title:'Everything';
+  return `${zs?`<div class="resume c-${subj} sec"><div><p class="small mut" style="margin:0">Pick up where you left off${z.asked?' · '+z.asked+' answered':''}</p><b>${esc(zt)}</b></div><button class="btn sm" data-act="mcresume">Continue</button></div>`:''}${dailyCard(subj)}${(()=>{const n=flagIds(subj).length;return n?`<div class="card daily c-${subj} sec"><span class="sico" style="background:#fff4e0;color:#8a5300">${FLAGIC}</span><div style="flex:1;min-width:0"><p class="small mut" style="margin:0">Flagged · ${MCS[subj].label}</p><b>${n} question${n===1?'':'s'} you flagged to come back to</b><br><span class="small mut">Press F on a question (or tap Flag) to add it here.</span></div><button class="btn sm" data-act="mcgo" data-k="flag" data-s="${subj}">Practise</button></div>`:''})()}<div class="grid g2 sec" style="align-items:stretch">
    <div class="card"><div class="row between"><div><h2>Overall</h2><p class="small mut" style="margin:2px 0 0">A question is complete when its bar is full (5/5).</p></div>${ring(all.p,84)}</div><p class="small mut">${all.done} of ${all.total} questions complete${gen?' · includes '+gen+' AI-made':''}</p>
    <div class="row"><button class="btn" data-act="mcgo" data-k="all">Practise everything</button></div></div>
    <div class="card"><h2>How it works</h2><p class="small mut">Pick a subtopic and keep going for as long as you like. Right answers raise a question's bar by 1, wrong answers lower it by 1. When a bar reaches 5 you can take that question out of the series. Questions on low bars come up more often. ${M.how}</p></div>
@@ -3050,6 +3501,11 @@ function mcSeries(){
   if(!MC.cur)return head+`<div class="empty sec">Every question here has been taken out of the series.${st.p<100?'':''} Reset to bring them back.<div class="row" style="justify-content:center;margin-top:10px"><button class="btn sm" data-act="mcreset">Reset this series</button></div></div>`;
   return head+mcCard();
 }
+const FLAGIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>';
+const FIREIC='<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 2c1 4 5 5.5 5 10.5A5 5 0 0 1 7 12.5c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5 1-9z" fill="#f97316"/><path d="M12 13c.5 1.6 2 2 2 3.6a2 2 0 0 1-4 0c0-1 .6-1.6 1-2 0 .8.4 1.2 1 1.2 0-1-.4-1.8 0-2.8z" fill="#fde047"/></svg>';
+ACT.mcflag=()=>{if(!MC.cur)return;const f=S.pref.flags||(S.pref.flags={});if(f[MC.cur])delete f[MC.cur];else f[MC.cur]=Date.now();touch(['progress']);const on=!!f[MC.cur];
+  for(const b of $$('[data-act=mcflag]')){b.setAttribute('aria-pressed',String(on));const t=b.querySelector('span');if(t)t.textContent=on?'Flagged':'Flag'}
+  toast(on?'Flagged. It’s saved under Flagged questions on the topics page.':'Flag removed.')};
 function mcCard(){
   const q=Q[MC.cur],s=sc(q.id);
   const opts=q.o.map((o,i)=>{let c='';if(MC.ans){if(i===q.a)c='right';else if(i===MC.pick&&!MC.unsure)c='wrong'}return`<button class="opt ${c}" role="radio" aria-checked="${MC.pick===i}" data-act="mcpick" data-i="${i}" ${MC.ans?'disabled':''}><span class="let">${LET[i]}</span><span>${esc(o)}</span></button>`}).join('');
@@ -3067,9 +3523,11 @@ function mcCard(){
     ${r.after>=5&&!removed(q.id)?`<div class="banner" style="margin-top:12px"><b>Bar full.</b> Take this question out of the series?<div class="row" style="margin-top:10px"><button class="btn sm" data-act="mcremove">Remove it</button><button class="btn sm ghost" data-act="mcnext">Keep it in</button></div></div>`:''}
     ${removed(q.id)?'<p class="small mut">Removed from this series.</p>':''}
     <div class="row between" style="margin-top:14px">${q.ai?`<button class="btn sm quiet" data-act="delgen">This AI-made question looks wrong: delete it</button>`:'<span></span>'}<button class="btn" data-act="mcnext" id="nextBtn">Next question</button></div></div>`}
-  return`<div class="card sec" style="max-width:880px"><div class="row between" style="margin-bottom:6px"><span class="row"><span class="chip">${esc(ptLabel(q.p))}</span>${q.ai?'<span class="chip a">AI-made</span>':''}</span><span class="row small mut">Bar ${lvl(s)} ${s}/5</span></div>
+  const fl=!!(S.pref.flags||{})[q.id],stk=MC.streak||0;
+  return`<div class="card sec qcard" style="max-width:880px"><div class="row between" style="margin-bottom:6px"><span class="row"><span class="chip">${esc(ptLabel(q.p))}</span>${q.ai?'<span class="chip a">AI-made</span>':''}${stk>=2?`<span class="streak${MC.bump?' bump':''}" title="Correct answers in a row">${FIREIC}${stk} in a row</span>`:''}</span><span class="row small mut"><button type="button" class="flagb" data-act="mcflag" aria-pressed="${fl}" title="Flag this question (F)">${FLAGIC}<span>${fl?'Flagged':'Flag'}</span></button>Bar ${lvl(s)} ${s}/5</span></div>
   <p class="stem">${esc(q.q)}</p><div class="opts" role="radiogroup" aria-label="Answer options">${opts}</div>
-  ${MC.ans?fb:`<div class="row between" style="margin-top:16px"><button class="btn ghost" data-act="mcunsure">Not sure</button><button class="btn" data-act="mcsubmit" ${MC.pick==null?'disabled':''}>Submit answer</button></div>`}</div>`;
+  ${MC.ans?fb:`<div class="row between" style="margin-top:16px"><button class="btn ghost" data-act="mcunsure">Not sure</button><button class="btn" data-act="mcsubmit" ${MC.pick==null?'disabled':''}>Submit answer</button></div>`}
+  <p class="keyhint" aria-hidden="true"><span><kbd>1</kbd>–<kbd>4</kbd> answer</span><span><kbd>Enter</kbd> submit</span><span><kbd>Space</kbd> next</span><span><kbd>F</kbd> flag</span></p></div>`;
 }
 ACT.mcgo=d=>{
   const subj=d.k==='pt'&&PT[d.id]?PT[d.id].subj:d.k==='topic'&&TOP[d.id]?TOP[d.id].subj:d.s||MC.subj;
@@ -3085,15 +3543,16 @@ function answerMc(){
   const q=Q[MC.cur],r=qr(q.id),before=r.s||0,ok=!MC.unsure&&MC.pick===q.a,lv0=lvOn(q.p)?lvTop(q.p):0;
   r.n=(r.n||0)+1;r.t=Date.now();r.l=ok?1:0;if(ok){r.c=(r.c||0)+1;r.s=Math.min(5,before+1)}else r.s=Math.max(0,before-1);
   MC.unlocked=0;if(lv0){const lv1=lvTop(q.p);if(lv1>lv0){(S.pref.lvu||(S.pref.lvu={}))[q.p]=lv1;MC.unlocked=lv1}}
+  if(!MC.unsure){MC.streak=ok?(MC.streak||0)+1:0;MC.bump=ok&&MC.streak>=2}else MC.streak=0;
   logAns(q.id,ok,'b');if(!ok)MC.explainNext=q.id+':'+(MC.unsure?'u':MC.pick);
   if(MC.scope&&MC.scope.k==='daily'){const d=daily(MC.subj);if(d.ids.includes(q.id)&&!(q.id in d.ans)){d.ans[q.id]=ok?1:0;
     if(d.ids.every(id=>id in d.ans||!Q[id])&&!d.hist.some(h=>h.day===d.day))d.hist.push({day:d.day,score:d.ids.filter(id=>d.ans[id]===1).length,n:d.ids.length})}
     touch(['progress','activity','practice'])}
   else touch(['progress','activity']);MC.ans=true;MC.asked++;MC.res={before,after:r.s};mcSave();route();const f=$('#fb');f&&f.scrollIntoView({behavior:'smooth',block:'nearest'});
-  if(!MC.unsure)fx(ok?(r.s>=5&&before<5||MC.unlocked?'win':'right'):'wrong','#fb');
+  if(!MC.unsure)fx(ok?(r.s>=5&&before<5||MC.unlocked||MC.streak%5===0?'win':'right'):'wrong','#fb');MC.bump=false;
   if(MC.explainNext){const k=MC.explainNext;MC.explainNext=null;explainWrong(k);drawFor(k)}
 }
-ACT.mcnext=()=>{MC.unlocked=0;mcNext();mcSave();route();window.scrollTo(0,0)};
+ACT.mcnext=()=>{MC.unlocked=0;MC.bump=false;mcNext();mcSave();route();window.scrollTo(0,0)};
 /* a wrong answer gets a fuller explanation from Claude, kept so it never needs asking twice */
 const keyParts=key=>{const i=key.lastIndexOf(':'),t=key.slice(i+1);return[key.slice(0,i),t==='u'?null:+t]};
 const VQ=/\n*[ \t]*\**video search:?\**[ \t]*([^\n]*)\s*$/i;
@@ -3193,10 +3652,14 @@ ACT.delgen=async()=>{
 };
 document.addEventListener('keydown',e=>{
   if(!/-mcq$/.test(view)||!MC.scope||!MC.cur||$('#modal').classList.contains('open'))return;
-  if(/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement&&document.activeElement.tagName))return;
-  const k=e.key.toLowerCase(),map={'1':0,'2':1,'3':2,'4':3,a:0,b:1,c:2,d:3};
-  if(!MC.ans&&k in map){e.preventDefault();ACT.mcpick({i:map[k]})}
-  else if(e.key==='Enter'&&!e.target.closest('button:not(.opt),a')){e.preventDefault();if(MC.ans)ACT.mcnext();else ACT.mcsubmit()}
+  if(!+uiU().keys||e.metaKey||e.ctrlKey||e.altKey||e.isComposing||e.repeat&&e.key!==' ')return;
+  const ae=document.activeElement;if(ae&&(/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)||ae.isContentEditable))return;
+  const pop=$('#pomopop');if(pop&&!pop.hidden&&pop.contains(ae))return;
+  const q=Q[MC.cur],k=e.key.length===1?e.key.toLowerCase():e.key,map={'1':0,'2':1,'3':2,'4':3,a:0,b:1,c:2,d:3};
+  if(k in map){if(!MC.ans&&q&&map[k]<q.o.length){e.preventDefault();ACT.mcpick({i:map[k]});const o=$$('.opt')[map[k]];o&&o.focus({preventScroll:true})}return}
+  if(e.key==='Enter'){if(e.target.closest&&e.target.closest('button:not(.opt),a,summary,[role=switch]'))return;e.preventDefault();if(MC.ans)ACT.mcnext();else if(MC.pick!=null)ACT.mcsubmit();return}
+  if(e.key===' '||e.code==='Space'){if(!MC.ans){if(e.target.closest&&e.target.closest('button:not(.opt),a,summary'))return;e.preventDefault();return}e.preventDefault();ACT.mcnext();return}
+  if(k==='f'){e.preventDefault();ACT.mcflag()}
 });
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.trow[data-act]')){e.preventDefault();e.target.click()}});
 document.addEventListener('toggle',e=>{const t=e.target;if(t.dataset&&t.dataset.tid){if(t.open)MC.open=t.dataset.tid;else if(MC.open===t.dataset.tid)MC.open=null}},true);
@@ -3218,7 +3681,7 @@ Reply with only a JSON array of 5 objects:
 [{"q":"question","options":["A","B","C","D"],"answer":0,"explanation":"2-3 sentences on ${phys?'the physics':'the idea'}","why":["why option A is wrong, or empty string if it is the correct one","...","...","..."],"difficulty":2}]`;
   let arr;
   try{arr=await ai('make-mcq',prompt,{tier:'complex',fresh:true,label:'Writing 5 new questions…'})}catch(e){if(e.code!=='cancelled')toast(aiErr(e));return}
-  if(!Array.isArray(arr)){toast('Claude’s reply could not be read. Try again.');return}
+  if(!Array.isArray(arr)){toast('Gemini’s reply could not be read. Try again.');return}
   let added=0;
   for(const x of arr){
     if(!x||typeof x.q!=='string'||!Array.isArray(x.options)||x.options.length!==4)continue;
@@ -3287,7 +3750,7 @@ function subjTabs(subj,cur){
   if(subj==='physics')return physTabs(cur);
   return`<nav class="tabs" aria-label="Maths sections">${[['maths-learn','Learn'],['maths-practice','Practice<span class="xs">&nbsp;questions</span>'],['maths-retry','Retry'],['maths-packs','<span class="lg">Question bank</span><span class="sm">Q bank</span>']].map(([h,l])=>`<a href="#${h}" ${cur===h?'aria-current="page"':''}>${l}</a>`).join('')}</nav>`;
 }
-const aiNote=()=>aiReady&&!canAI()?`<div class="banner warn" style="margin-bottom:16px"><b>Marking needs Claude.</b> Open this page in the Claude app or on claude.ai and allow it to use Claude when asked. Uploads and your saved work still open here.</div>`:aiReady&&canAI()&&!canImages()?`<div class="banner warn" style="margin-bottom:16px"><b>Images can't be sent to Claude in this view.</b> Marking photos needs the latest Claude app or claude.ai.</div>`:'';
+const aiNote=()=>aiReady&&!canAI()?`<div class="banner warn" style="margin-bottom:16px"><b>Marking needs Gemini.</b> Add your free Gemini API key in <a href="#backup">Settings</a> and marking works here. Uploads and your saved work still open without it.</div>`:aiReady&&canAI()&&!canImages()?`<div class="banner warn" style="margin-bottom:16px"><b>Images can't be sent to Gemini right now.</b> Type your answers, or check your key in <a href="#backup">Settings</a>.</div>`:'';
 
 VIEWS['physics-practice']=()=>practiceView('physics');
 /* under each upload box: says whether the PDF's text was found, so you know how it will be read */
@@ -3295,7 +3758,7 @@ async function txtNotes(subj){
   for(const el of $$('[data-txt]')){
     const ids=PX.draft[subj][el.dataset.txt]||[];if(!ids.length)continue;
     const n=(await Promise.all(ids.map(getText))).filter(hasText).length;
-    el.textContent=n===ids.length?'Text read from every page.':n?`Text read from ${n} of ${ids.length} pages; the rest are read from the picture.`:(canImages()?'No text layer (photos or a scan), so Claude reads the pictures.':'No text layer (photos or a scan). Pictures cannot be sent to Claude in this view, so use the PDF version if you have it.');
+    el.textContent=n===ids.length?'Text read from every page.':n?`Text read from ${n} of ${ids.length} pages; the rest are read from the picture.`:(canImages()?'No text layer (photos or a scan), so Gemini reads the pictures.':'No text layer (photos or a scan). Pictures cannot be sent to Gemini in this view, so use the PDF version if you have it.');
   }
 }
 AFTER['physics-practice']=()=>{txtNotes('physics');resumeCut('physics')};AFTER['maths-practice']=()=>{txtNotes('maths');resumeCut('maths')};
@@ -3421,10 +3884,10 @@ function newPackCard(subj,topic){
   const d=PX.draft[subj];const ready=d.paper.length&&(d.ms.length||d.noMs)&&!d.busy;
   const box=(k,title,hint)=>`<div class="item upbox ${d[k].length?'has':''}"><div class="row between"><div class="row" style="gap:12px;flex-wrap:nowrap;align-items:flex-start"><span class="tic" style="flex:none">${k==='paper'?IC.paper:IC.choice}</span><div><b>${title}</b><br><span class="small mut">${hint}</span></div></div><span class="row">${d[k].length?`<span class="chip t">${d[k].length} page${d[k].length>1?'s':''}</span><button class="btn sm quiet" data-act="clearpages" data-subj="${subj}" data-k="${k}">Clear</button>`:''}<button class="btn sm ${d[k].length?'ghost':''}" data-act="attach" data-subj="${subj}" data-k="${k}" ${d.busy?'disabled':''}>${d[k].length?'Add more':'Attach'}</button></span></div>${d.busy===k?'<p class="small mut" id="prepmsg">Opening the file…</p>':''}${d[k].length&&!d.busy?`<p class="small mut" data-txt="${k}" style="margin:0"></p>`:''}${thumbs(d[k],'rmpage')}</div>`;
   return`<div class="card stack" id="newpack-${subj}"><h2>${topic?'Add a pack to this topic':'New pack'}</h2>
-    <p class="small mut">Attach the questions and their mark scheme as PDFs, photos or screenshots. ${topic?'It\'s saved in this folder.':'You choose its topic folder when you save it.'} Each attempt you send is marked against the mark scheme by Claude, using your Claude usage.</p>
+    <p class="small mut">Attach the questions and their mark scheme as PDFs, photos or screenshots. ${topic?'It\'s saved in this folder.':'You choose its topic folder when you save it.'} Each attempt you send is marked against the mark scheme by Gemini, using your free Gemini allowance.</p>
     ${box('paper','1. Questions','The question paper or the questions you want to practise')}
     ${box('ms','2. Mark scheme','The matching mark scheme pages')}
-    ${d.ms.length?'':`<label class="check nomsck"><input type="checkbox" data-ch="noms" data-subj="${subj}" ${d.noMs?'checked':''}> I don't have a mark scheme: let Claude mark it</label>${d.noMs?'<p class="small mut" style="margin:-4px 0 0">Claude works out each answer and writes its own mark scheme first, then marks you against it. It\'s usually right but can make mistakes, so the marking is labelled, and you can ask for it to be marked again.</p>':''}`}
+    ${d.ms.length?'':`<label class="check nomsck"><input type="checkbox" data-ch="noms" data-subj="${subj}" ${d.noMs?'checked':''}> I don't have a mark scheme: let Gemini mark it</label>${d.noMs?'<p class="small mut" style="margin:-4px 0 0">Gemini works out each answer and writes its own mark scheme first, then marks you against it. It\'s usually right but can make mistakes, so the marking is labelled, and you can ask for it to be marked again.</p>':''}`}
     <div class="row" style="justify-content:flex-end"><button class="btn" data-act="setupnext" data-subj="${subj}" data-topic="${esc(topic||'')}" ${ready?'':'disabled'}>Next</button></div>
   </div>`;
 }
@@ -3447,7 +3910,7 @@ function cqWhat(subj,v){
 }
 function customCard(subj){
   const c=CQ[subj],groups=cqTopics(subj);
-  return`<div class="card cqcard" id="cq-${subj}"><h2>Custom question</h2><p class="small mut">Choose a topic and Claude writes a new exam-style question on it, with a mark scheme. Answer it like any other question and it's marked the same way. It also goes into Retry, so you can try it again later.</p>
+  return`<div class="card cqcard" id="cq-${subj}"><h2>Custom question</h2><p class="small mut">Choose a topic and Gemini writes a new exam-style question on it, with a mark scheme. Answer it like any other question and it's marked the same way. It also goes into Retry, so you can try it again later.</p>
   <label class="f" for="cqtopic-${subj}">Topic</label><select id="cqtopic-${subj}" data-ch="cqtopic" data-subj="${subj}"><option value="">Choose a topic…</option>${groups.map(g=>`<optgroup label="${esc(g.g)}">${g.o.map(([v,l])=>`<option value="${esc(v)}" ${c.v===v?'selected':''}>${esc(l)}</option>`).join('')}</optgroup>`).join('')}</select>
   <label class="f" for="cqdet-${subj}" style="margin-top:12px">Anything else? <span class="mut">(optional)</span></label><textarea id="cqdet-${subj}" data-subj="${subj}" class="cqdet" rows="3" maxlength="600" placeholder="${subj==='maths'?'For example: a harder question with a hence part, about 8 marks, like Paper 1':'For example: a 6-mark explain question, or a graph to interpret, about 5 marks'}">${esc(c.details)}</textarea>
   <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-act="cqmake" data-subj="${subj}" ${c.v&&canAI()?'':'disabled'}>Make my question</button></div></div>`;
@@ -3574,7 +4037,7 @@ ACT.closesum=()=>{PX.summary=null;route()};
 /* deleting a session removes its marks, photos and its strengths and weaknesses; its Retry questions only if you tick the box */
 ACT.delsess=d=>{
   const s=S.ps[d.id];if(!s)return;
-  if(BUSY){toast('Wait for Claude to finish, then delete.');return}
+  if(BUSY){toast('Wait for Gemini to finish, then delete.');return}
   const inPack=s.pack&&S.packs[s.pack],ins=S.ins.filter(i=>i.sid===s.id).length,rq=S.retry[s.subject].filter(r=>r.sid===s.id).length;
   modal(`<h2 id="mtitle">Delete this session?</h2><p class="mut">${esc(s.title)}</p><p>Its marks, photos${ins?', and the strengths and weaknesses it recorded,':''} will be deleted. ${inPack?'The pack stays in the question bank.':''}</p>
   ${rq?`<label class="check"><input type="checkbox" id="delrq"> Also delete the ${rq} Retry question${rq>1?'s':''} it made</label>`:''}
@@ -3685,23 +4148,23 @@ async function analyse(s){
     const L=normLabel(x.label);
     if(!found[L]){found[L]={label:L,pages:[],msPages:[],marks:0,topic:String(x.topic||''),summary:String(x.summary||''),start:String(x.start||'').slice(0,200),parts:[]};order.push(L)}
     const f=found[L];for(const p of (Array.isArray(x.pages)?x.pages:[]).map(Number))if(p>=from&&p<=to&&!f.pages.includes(p))f.pages.push(p);
-    f.marks+=Math.max(0,+x.marks||0);
+    f.marks+=Math.max(0,+x.marks||0);if(f.top==null&&Number.isFinite(+x.top)&&x.top!==null&&x.top!=='')f.top=Math.max(0,Math.min(100,+x.top));
     for(const y of (Array.isArray(x.parts)?x.parts:[])){if(!y||y.label==null)continue;const k=normPart(y.label,L);if(normLabel(k)!==L)continue;
       let pt=f.parts.find(z=>z.label===k);if(!pt){pt={label:k,page:0,marks:0,summary:''};f.parts.push(pt)}
-      const pg=+y.page;if(pg>=from&&pg<=to&&(!pt.page||pg<pt.page))pt.page=pg;pt.marks=Math.max(pt.marks,Math.round(+y.marks||0));if(!pt.summary&&y.summary)pt.summary=String(y.summary)}
+      const pg=+y.page;if(pg>=from&&pg<=to&&(!pt.page||pg<pt.page)){pt.page=pg;if(Number.isFinite(+y.top)&&y.top!==null&&y.top!=='')pt.top=Math.max(0,Math.min(100,+y.top))}pt.marks=Math.max(pt.marks,Math.round(+y.marks||0));if(!pt.summary&&y.summary)pt.summary=String(y.summary)}
     if(!f.start&&x.start)f.start=String(x.start).slice(0,200);if(!f.summary&&x.summary)f.summary=String(x.summary);if(!f.topic&&x.topic)f.topic=String(x.topic);
   }};
-  const paperAsk=(from,to,how)=>`You are reading a ${SUBJ[s.subject].course} QUESTION PAPER for a student. ${how}
+  const paperAsk=(from,to,how,img)=>`You are reading a ${SUBJ[s.subject].course} QUESTION PAPER for a student. ${how}
 List each top-level numbered question that appears on pages ${from} to ${to}. A question may start on an earlier page or continue later. Ignore cover pages, instructions, formula or data sheets, blank pages and margin notes. If there is just one unnumbered question, call it "1". ${NUMS}
 For each question give: "label" = the question number only, without parts (for "03.2" or "3(b)" give "3"); "pages" = the page numbers from ${from} to ${to} it appears on; "marks" = the total of the [n marks] or (n) labels for that question on these pages (0 if none); "topic" = the closest match from this list:
 ${topicList(s.subject)}
 "summary" = at most 12 words on what it asks; "start" = the first 15 or so words of the question as printed (from its first page shown here);
-"parts" = every numbered part of the question on these pages that has its own mark label, in order: "label" as printed (for example "03.2" or "3(b)"), "page" = the page it starts on, "marks", and "summary" (at most 10 words). Sub-parts such as (i) and (ii) belong to their part, so do not list them separately. Use [] if the question has no numbered parts.
-Reply with only JSON: {"questions":[{"label":"1","pages":[2,3],"marks":7,"topic":"...","summary":"...","start":"...","parts":[{"label":"01.1","page":2,"marks":2,"summary":"..."},{"label":"01.2","page":3,"marks":5,"summary":"..."}]}]}. If these pages hold no questions, reply {"questions":[]}.`;
+"parts" = every numbered part of the question on these pages that has its own mark label, in order: "label" as printed (for example "03.2" or "3(b)"), "page" = the page it starts on, "marks", and "summary" (at most 10 words).${img?` "top" (for each question and each part) = how far down the page it starts on its first line is, as a whole-number percentage of the page height (0 = top edge, 100 = bottom edge).`:''} Sub-parts such as (i) and (ii) belong to their part, so do not list them separately. Use [] if the question has no numbered parts.
+Reply with only JSON: {"questions":[{"label":"1","pages":[2,3],"marks":7,"topic":"...","summary":"...","start":"...",${img?'"top":12,':''}"parts":[{"label":"01.1","page":2,"marks":2,"summary":"..."${img?',"top":30':''}},{"label":"01.2","page":3,"marks":5,"summary":"..."${img?',"top":8':''}}]}]}. If these pages hold no questions, reply {"questions":[]}.`;
   try{
     const PT=await Promise.all(P.map(getText)),MT=await Promise.all(M.map(getText));
     const pTxt=textMode(PT),mTxt=textMode(MT);
-    if(!pTxt&&!canImages())throw{code:'noread',message:'These pages have no text Claude can read (they look like photos or a scan), and pictures cannot be sent to Claude in this view. Open the page on claude.ai, or upload the PDF version of the paper.'};
+    if(!pTxt&&!canImages())throw{code:'noread',message:'These pages have no text Gemini can read (they look like photos or a scan), and pictures cannot be sent without your Gemini key. Add it in Settings, or upload the PDF version of the paper.'};
     if(pTxt){
       for(const[a,b]of textBatches(PT,budget)){
         const r=await ai('analyse-paper',paperAsk(a+1,b,`Below is the text of pages ${a+1} to ${b} of the ${P.length} pages they uploaded, taken from the PDF. Diagrams and some symbols are missing from text, but question numbers and mark labels are there.`)+'\n\n'+pageBlock(PT.slice(a,b),a+1,9000),{label:`Reading the questions (pages ${a+1}-${b} of ${P.length})…`});
@@ -3711,7 +4174,7 @@ Reply with only JSON: {"questions":[{"label":"1","pages":[2,3],"marks":7,"topic"
     if(!order.length&&canImages()){
       for(let a=0;a<P.length;a+=N){
         const ids=P.slice(a,a+N),from=a+1,to=a+ids.length,ts=PT.slice(a,a+N);
-        const r=await ai('analyse-paper',paperAsk(from,to,`The ${ids.length} images are pages ${from} to ${to} of the ${P.length} pages they uploaded, in order (image 1 is page ${from}).`)+(ts.some(hasText)?'\n\nText found on these pages (may be incomplete):\n'+pageBlock(ts,from,4000):''),{images:ids,label:`Reading the questions (pages ${from}-${to} of ${P.length})…`});
+        const r=await ai('analyse-paper',paperAsk(from,to,`The ${ids.length} images are pages ${from} to ${to} of the ${P.length} pages they uploaded, in order (image 1 is page ${from}).`,true)+(ts.some(hasText)?'\n\nText found on these pages (may be incomplete):\n'+pageBlock(ts,from,4000):''),{images:ids,label:`Reading the questions (pages ${from}-${to} of ${P.length})…`});
         add(r&&r.questions,from,to);
       }
     }
@@ -3720,9 +4183,9 @@ Reply with only JSON: {"questions":[{"label":"1","pages":[2,3],"marks":7,"topic"
     const list=[];
     for(const L of order){const f=found[L];f.pages.sort((x,y)=>x-y);
       const parts=f.parts.filter(pt=>pt.marks>0).sort((a,b)=>(a.page||0)-(b.page||0)||a.label.localeCompare(b.label,'en',{numeric:true}));
-      const base={pages:f.pages,msPages:[],topic:f.topic,start:f.start};
+      const base={pages:f.pages,msPages:[],topic:f.topic,start:f.start};if(f.top!=null)base.top=f.top;
       if(parts.length<2){const{parts:_,...q}=f;list.push(q);continue}
-      for(const pt of parts)list.push({...base,pages:[...f.pages],label:pt.label,parent:L,pp:pt.page||0,marks:pt.marks,summary:pt.summary||f.summary,psum:f.summary,pmarks:f.marks});
+      for(const pt of parts){const it={...base,pages:[...f.pages],label:pt.label,parent:L,pp:pt.page||0,marks:pt.marks,summary:pt.summary||f.summary,psum:f.summary,pmarks:f.marks};delete it.top;if(f.top!=null)it.ptop=f.top;if(pt.top!=null)it.top=pt.top;list.push(it)}
     }
     if(M.length)await mapMarkScheme(s,list,{MT});
     s.qs=list;begin(s);
@@ -3783,7 +4246,7 @@ function packView(s){
    <div class="row">${timer}${w.stage==='answer'?`<button class="btn sm quiet" data-act="timer" aria-pressed="${!!S.pref.timer}" title="Exam timer for the whole pack"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>Timer ${S.pref.timer?'on':'off'}</button>`:''}<button class="btn sm quiet" data-act="endsess" data-id="${s.id}">End session</button><button class="btn sm danger" data-act="delsess" data-id="${s.id}">Delete</button></div></div>`;
   const pages=`<div class="pages" aria-label="Question paper">${s.pages.paper.map((id,i)=>`<div><span class="pl">Page ${i+1}</span><img data-img="${id}" alt="Question paper page ${i+1}"></div>`).join('')||'<p class="mut">No pages.</p>'}</div>`;
   if(w.stage==='marking'){
-    return head+`<div class="split"><div>${pages}</div><div class="slide"><h2>Marking your pack</h2><p class="mut">${esc(w.prog||'')}</p><div id="busy"></div>${BUSY?'':`<div class="busy"><b>Marking was interrupted.</b><button class="btn" data-act="markall">Carry on marking</button></div>`}
+    return head+`<div class="qstack">${qPaneWrap('The question paper',pages,s)}<div class="slide qwork"><h2>Marking your pack</h2><p class="mut">${esc(w.prog||'')}</p><div id="busy"></div>${BUSY?'':`<div class="busy"><b>Marking was interrupted.</b><button class="btn" data-act="markall">Carry on marking</button></div>`}
      ${marked.length?`<h4>Marked so far</h4><ul class="mp">${marked.map(q=>{const r=pqRes(s,q);return`<li class="${r.score===r.max?'yes':'no'}"><span class="tk">${r.score===r.max?'✓':'•'}</span><span>Q${esc(q.label)}</span><span class="small mut">${r.score}/${r.max}</span></li>`}).join('')}</ul>`:''}</div></div>`;
   }
   if(w.stage==='results'){
@@ -3797,9 +4260,9 @@ function packView(s){
   }
   // answering
   const todo=s.qs.filter(q=>!pqRes(s,q)),ready=todo.filter(q=>{const a=pqAns(s,q);return a.attempt.length||a.typed.trim()}).length;
-  return head+`<div class="split"><div>${pages}</div><div class="slide"><h2>Your answers</h2>
+  return head+`<div class="qstack">${qPaneWrap('The question paper',pages,s)}<div class="slide qwork"><h2>Your answers</h2>
    <p class="small mut">Answer every question first, on paper or in the boxes. Then mark everything together. ${total?`Exam pace for ${total} marks is ${mmss(total*PACE[s.subject])}.`:''}</p>
-   <div class="item upbox ${w.bulk.length?'has':''}" style="margin-top:12px"><b>Photos of all your answers</b><span class="small mut">Wrote it all on paper? Photograph every page of your answers here, in any order. Claude finds each answer.</span>${attachBlock(w.bulk,'attbulk','rmbulk','Attach answer photos')}</div>
+   <div class="item upbox ${w.bulk.length?'has':''}" style="margin-top:12px"><b>Photos of all your answers</b><span class="small mut">Wrote it all on paper? Photograph every page of your answers here, in any order. Gemini finds each answer.</span>${attachBlock(w.bulk,'attbulk','rmbulk','Attach answer photos')}</div>
    <h4>Or answer question by question</h4>
    <div class="list">${s.qs.map(q=>{const r=pqRes(s,q),a=pqAns(s,q);
      if(r)return`<div class="item pqrow"><div class="row between"><b>Q${esc(q.label)}</b><b style="color:${rg(pct(r.score,r.max))}">${r.score}/${r.max} · marked</b></div></div>`;
@@ -3819,7 +4282,7 @@ ACT.markall=async()=>{
   const todo=s.qs.filter(q=>!pqRes(s,q)&&(has(q)||s.wp.bulk.length));
   const blank=s.qs.filter(q=>!pqRes(s,q)&&!todo.includes(q));
   if(!todo.length&&!blank.length){toast('Everything has been marked.');return}
-  if(!canImages()&&todo.some(q=>!pqAns(s,q).typed.trim())){toast('Photos cannot be sent to Claude in this view. Type your answers instead.');return}
+  if(!canImages()&&todo.some(q=>!pqAns(s,q).typed.trim())){toast('Photos cannot be sent to Gemini in this view. Type your answers instead.');return}
   if(blank.length&&!await confirmBox('Some questions are blank',`${blank.map(q=>'Q'+q.label).join(', ')} ${blank.length===1?'has':'have'} no answer. A blank answer means you couldn't answer it, so it scores 0, and you'll still get the mark scheme and a worked solution.`,'Mark them as 0',false))return;
   todo.push(...blank);
   if(s.wp.stage==='answer')s.wp.secs=Math.round((Date.now()-s.wp.t0)/1000);
@@ -3857,12 +4320,123 @@ function sessionView(s){
   const q=s.qs[s.qi],c=s.cur||(startQ(s),s.cur);
   const jump=s.pace==='pack'?`<button class="btn sm ghost" data-act="packback">← All results</button>`:n>1?`<select data-ch="jumpq" data-id="${s.id}" aria-label="Go to question" style="width:auto;min-height:38px;font-size:14px">${s.qs.map((x,i)=>`<option value="${i}" ${i===s.qi?'selected':''}>Q${esc(x.label)}${s.results.find(r=>r.label===x.label)?' ✓':''}</option>`).join('')}</select>`:'';
   const head=`<div class="row between" style="margin-bottom:14px"><div><p class="small mut" style="margin:0">${esc(s.title)}${isPhys(s)&&s.mode!=='retry'?' · '+(s.mode==='interpret'?'Interpret the mark scheme':'Attempt'):''}</p><h2>${s.mode==='retry'?'Retry question':'Q'+esc(q.label)}${q.marks?` <span class="mut">· ${q.marks} mark${q.marks>1?'s':''}</span>`:''}</h2><p class="small mut" style="margin:2px 0 0">${s.mode==='retry'?'':'Question '+(s.qi+1)+' of '+n+(q.topic?' · ':'')}${esc(q.topic||'')}</p></div><div class="row">${timerChip(s,q,c)}<button class="btn sm quiet" data-act="timer" aria-pressed="${!!S.pref.timer}" title="Exam timer: ${PACE[s.subject]===84?'about 1.4':'1.2'} minutes per mark"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>Timer ${S.pref.timer?'on':'off'}</button>${jump}<button class="btn sm quiet" data-act="endsess" data-id="${s.id}">End session</button>${s.mode==='retry'?'':`<button class="btn sm danger" data-act="delsess" data-id="${s.id}">Delete</button>`}</div></div>`;
-  return head+`<div class="split"><div>${sourcePane(s,q,c)}</div><div>${tutorPane(s,q,c)}</div></div>`;
+  return head+`<div class="qstack">${qPaneWrap(s.mode==='retry'?'The question':'Q'+q.label,sourcePane(s,q,c),s,q,!q.text)}<div class="qwork">${tutorPane(s,q,c)}</div></div>`;
 }
+/* ================= Maths and Physics: the question sits above, the whole width below is for working =================
+   The question pane stays pinned at the top while you write (Hide folds it away, Bigger shows more of it). Pages are cut
+   down to the question: white margins are trimmed, and where the page's text layer (or Gemini's reading of a photo) shows
+   where the question starts and the next one begins, the rest of the page is cut away. "Whole pages" shows them in full. */
+const qpPref=k=>S.pref[k]!==undefined?S.pref[k]:{qpin:1,qbig:0,qmin:0,qfull:0}[k];
+function qPaneWrap(title,body,s,q,cropable){
+  const big=+qpPref('qbig'),min=+qpPref('qmin'),full=+qpPref('qfull');
+  return`<section class="qpane${big?' big':''}${min?' min':''}" aria-label="${esc(title)}"><div class="qpbar"><b>${esc(title)}</b>${q&&q.marks?`<span class="small mut">${q.marks} mark${q.marks>1?'s':''}</span>`:''}<span class="grow"></span>
+   ${cropable?`<button type="button" class="btn sm quiet" data-act="qpfull" aria-pressed="${!!full}">${full?'Fit to the question':'Whole pages'}</button>`:''}${min?'':`<button type="button" class="btn sm quiet" data-act="qpbig" aria-pressed="${!!big}">${big?'Smaller':'Bigger'}</button>`}<button type="button" class="btn sm quiet" data-act="qpmin" aria-pressed="${!!min}">${min?'Show the question':'Hide'}</button></div>
+   <div class="qpbody">${body}</div></section>`;
+}
+ACT.qpbig=()=>{S.pref.qbig=+qpPref('qbig')?0:1;touch(['progress']);const p=$('.qpane');if(p){p.classList.toggle('big',!!S.pref.qbig);const b=p.querySelector('[data-act=qpbig]');if(b){b.textContent=S.pref.qbig?'Smaller':'Bigger';b.setAttribute('aria-pressed',String(!!S.pref.qbig))}}};
+ACT.qpmin=()=>{S.pref.qmin=+qpPref('qmin')?0:1;touch(['progress']);route()};
+ACT.qpfull=()=>{S.pref.qfull=+qpPref('qfull')?0:1;touch(['progress']);route()};
+/* the question's pages, each in a box that can be cropped */
+function qCropPages(s,q){
+  const all=(q.pages&&q.pages.length?q.pages:s.pages.paper.map((_,i)=>i+1)).filter(n=>s.pages.paper[n-1]),full=+qpPref('qfull');
+  let from=all[0],to=all[all.length-1];
+  if(!full&&q.parent&&q.pp&&all.includes(q.pp))from=q.pp;
+  const i=s.qs.indexOf(q),nx=i>=0?s.qs[i+1]:null;
+  if(!full&&nx&&nx.parent&&nx.parent===q.parent&&nx.pp&&nx.pp>=from&&nx.pp<to)to=nx.pp;
+  const show=full?all:all.filter(n=>n>=from&&n<=to);
+  const fp=q.parent?s.qs.findIndex(x=>x.parent===q.parent):-1,n0=all[0];
+  const stem=!full&&q.parent&&fp>=0&&(fp<i||n0<from)&&s.pages.paper[n0-1]?`<div class="qpg stem" data-stem="1"><span class="pl">The start of Q${esc(q.parent)}</span><div class="qcrop" data-c="1" data-n="${n0}" data-stem="1" data-full="0"><img data-img="${s.pages.paper[n0-1]}" alt="The start of question ${esc(q.parent)}"></div></div>`:'';
+  return stem+show.map((n,k)=>{const id=s.pages.paper[n-1],here=q.parent&&q.pp===n;
+    return`<div class="qpg${here?' here':''}"><span class="pl">Page ${n}${here?` · ${esc(q.label)} starts here`:''}</span><div class="qcrop" data-c="1" data-n="${n}" data-first="${k===0?1:0}" data-last="${k===show.length-1?1:0}" data-full="${full}"><img data-img="${id}" alt="Question page ${n}"></div></div>`}).join('')||'<p class="mut">No pages.</p>';
+}
+/* where the written content of a page image starts and ends (fractions of its size), found once per image */
+const BOUNDS=new Map();
+function contentBounds(img,id){
+  if(id&&BOUNDS.has(id))return BOUNDS.get(id);
+  let b={x0:0,x1:1,y0:0,y1:1};
+  try{const W=img.naturalWidth,H=img.naturalHeight,k=Math.min(1,360/W),w=Math.max(1,Math.round(W*k)),h=Math.max(1,Math.round(H*k));
+    const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(img,0,0,w,h);
+    const d=g.getImageData(0,0,w,h).data,rows=new Uint16Array(h),cols=new Uint16Array(w);
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;if(d[i]+d[i+1]+d[i+2]<600){rows[y]++;cols[x]++}}
+    const fr=(a,n,min)=>{let s=0;while(s<n&&a[s]<min)s++;let e=n-1;while(e>s&&a[e]<min)e--;return[s,e]};
+    const[ys,ye]=fr(rows,h,1),[xs,xe]=fr(cols,w,2);
+    if(ye>ys&&xe>xs)b={x0:Math.max(0,xs/w-.02),x1:Math.min(1,(xe+1)/w+.02),y0:Math.max(0,ys/h-.015),y1:Math.min(1,(ye+1)/h+.015)};
+  }catch(e){}
+  if(id)BOUNDS.set(id,b);return b;
+}
+function cropFit(box){
+  const img=box.querySelector('img');if(!img||!img.naturalWidth)return;
+  const W=img.naturalWidth,H=img.naturalHeight,full=box.dataset.full==='1',b=full?{x0:0,x1:1,y0:0,y1:1}:contentBounds(img,img.dataset.img);
+  let y0=b.y0,y1=b.y1;
+  if(!full){const a=parseFloat(box.dataset.y0),z=parseFloat(box.dataset.y1);if(a>=0&&a<y1-.02)y0=Math.max(y0,a-.015);if(z>0&&z>y0+.012)y1=Math.min(y1,z-.004)}
+  const x0=b.x0,x1=b.x1,cw=Math.max(.2,x1-x0),ch=Math.max(.02,y1-y0);
+  box.style.aspectRatio=String((cw*W)/(ch*H));
+  img.style.width=(100/cw)+'%';img.style.marginLeft=(-x0/cw*100)+'%';img.style.marginTop=(-y0/cw*(H/W)*100)+'%';
+  box.classList.toggle('cropped',!full&&(y0>.02||y1<.98||x0>.02||x1<.98));
+}
+/* lines of a PDF page with how far down the page each sits (saved when the PDF is uploaded) */
+const LAYC=new Map();
+async function pageLines(id){
+  if(LAYC.has(id))return LAYC.get(id);
+  let L=null;try{const b=await Store.getFile('ty-'+id);if(b){const t=typeof b==='string'?b:await b.text();L=JSON.parse(t)}}catch(e){L=null}
+  LAYC.set(id,Array.isArray(L)?L:null);return LAYC.get(id);
+}
+const alnumT=t=>String(t||'').toLowerCase().replace(/[^a-z0-9]+/g,'');
+/* where a question or part starts on page n: by its printed label for a part, by its first words for a question */
+function findStart(lines,item,after){
+  if(!lines||!lines.length)return null;
+  const ok=l=>l[0]>after+.005;
+  if(item.parent){
+    const k=normPart(item.label,item.parent);let rx=null,m;
+    const dg=d=>String(d).split('').join('\\s*');
+    if((m=/^(\d+)\.(\d+)$/.exec(k)))rx=new RegExp('^\\s*(?:Q\\s*)?(?:0\\s*)?'+dg(m[1])+'\\s*\\.\\s*(?:0\\s*)?'+dg(m[2])+'(?!\\s*\\d)','i');
+    else if((m=/^(\d+)\(([a-h])\)$/.exec(k)))rx=new RegExp('^\\s*(?:(?:Q\\s*)?'+dg(m[1])+'\\s*\\.?\\s*)?\\(\\s*'+m[2]+'\\s*\\)','i');
+    if(rx){const hit=lines.find(l=>ok(l)&&rx.test(l[1]));if(hit)return hit[0]}
+    return null;
+  }
+  const st=alnumT(item.start);if(st.length<12)return null;
+  let joined='',idx=[];for(const l of lines){if(!ok(l))continue;idx.push([joined.length,l[0]]);joined+=alnumT(l[1])}
+  for(const len of [36,22,14]){if(st.length<len&&len!==14)continue;const p=joined.indexOf(st.slice(0,len));if(p>=0){let y=idx[0][1];for(const[o,yy]of idx){if(o<=p)y=yy;else break}return y}}
+  return null;
+}
+/* the fraction of its first page where item i begins: from the text layer, else from Gemini's reading of the photo */
+async function startOf(s,i){
+  const it=s.qs[i];if(!it)return null;const n=it.parent&&it.pp?it.pp:(it.pages&&it.pages[0]);if(!n)return null;
+  const id=s.pages.paper[n-1];if(!id)return null;
+  let after=-1;const pv=s.qs[i-1];if(pv&&(pv.parent?pv.pp:(pv.pages&&pv.pages[0]))===n){const ps=await startOf(s,i-1);if(ps&&ps.n===n)after=ps.y}
+  const y=findStart(await pageLines(id),it,after);
+  if(y!=null)return{n,y};
+  if(typeof it.top==='number'&&it.top>=0&&it.top<=100)return{n,y:it.top/100};
+  return null;
+}
+async function qCropApply(){
+  const boxes=$$('#view .qcrop[data-c]');if(!boxes.length)return;
+  for(const box of boxes){const img=box.querySelector('img');if(img)img.addEventListener('load',()=>cropFit(box),{once:true})}
+  const s=typeof S_==='function'?S_():null,q=s&&s.qs&&s.qs[s.qi];
+  if(s&&q&&!+qpPref('qfull')){
+    const i=s.qi,a=await startOf(s,i),b=await startOf(s,i+1);
+    /* a part needs its question's opening lines (the equation, the set-up): the first part starts from them, later parts get them in a box above */
+    let st=null,fpS=null;
+    if(q.parent){const fp=s.qs.findIndex(x=>x.parent===q.parent),n0=(q.pages||[])[0];
+      if(n0){const y=findStart(await pageLines(s.pages.paper[n0-1]),{start:q.start},-1);st=y!=null?{n:n0,y}:typeof q.ptop==='number'?{n:n0,y:q.ptop/100}:null}
+      fpS=fp>=0?await startOf(s,fp):null;
+      if(st&&a&&fp===i&&st.n===a.n&&st.y<a.y)a.y=st.y;}
+    for(const box of boxes){const n=+box.dataset.n;
+      if(box.dataset.stem==='1'){
+        if(st&&st.n===n){box.dataset.y0=st.y;if(fpS&&fpS.n===n&&fpS.y>st.y+.02)box.dataset.y1=fpS.y}
+        else if(!st&&a&&a.n===n)box.closest('.qpg').hidden=true;
+        continue}
+      if(box.dataset.first==='1'&&a&&a.n===n)box.dataset.y0=a.y;
+      if(box.dataset.last==='1'&&b&&b.n===n&&(!a||a.n!==n||b.y>a.y+.03))box.dataset.y1=b.y}
+  }
+  for(const box of boxes){const img=box.querySelector('img');if(img&&img.complete&&img.naturalWidth)cropFit(box)}
+}
+ONROUTE.push(()=>{qCropApply().catch(()=>{})});
+
 function sourcePane(s,q,c){
   let h='';
   if(q.text)h+=`<div class="card"><h3>The question</h3><div class="qbox" style="margin-top:8px">${md(q.text)}</div>${svgImg(q.diagram,'Question diagram')}</div>`;
-  else{const ids=qPages(s,q);h+=`${q.parent?`<p class="small" style="margin:0 0 8px"><b>Part ${esc(q.label)}</b>${q.pp?` starts on page ${q.pp}`:''}. The other parts of Q${esc(q.parent)} are separate.</p>`:''}<div class="pages" aria-label="Question pages">${ids.map((id,i)=>{const n=(q.pages&&q.pages[i])||i+1,here=q.parent&&q.pp===n;return`<div${here?' class="here"':''}><span class="pl">Page ${n}${here?` · Q${esc(q.label)} starts here`:''}</span><img data-img="${id}" alt="Question page"></div>`}).join('')||'<p class="mut">No pages.</p>'}</div>`}
+  else{const ids=qPages(s,q);h+=`${q.parent?`<p class="small" style="margin:0 0 8px"><b>Part ${esc(q.label)}</b>${q.pp?` starts on page ${q.pp}`:''}. The other parts of Q${esc(q.parent)} are separate.</p>`:''}<div class="pages" aria-label="Question pages">${qCropPages(s,q)}</div>`}
   if(c.phase!=='attempt'&&c.phase!=='marking'&&!q.text){const m=msPages(s,q);if(m.length)h+=`<details class="card" style="margin-top:12px"><summary class="tsum" style="padding:0"><b>Original mark scheme pages${q.msLabel&&q.msLabel!==normLabel(q.label)?` (Q${esc(q.msLabel)} in the mark scheme)`:''}</b><span class="caret">›</span></summary><div class="pages" style="margin-top:10px;position:static">${m.map(id=>`<img data-img="${id}" alt="Mark scheme page">`).join('')}</div></details>`}
   return h;
 }
@@ -3871,7 +4445,7 @@ function attachBlock(ids,act,rmact,label){
 }
 /* interpret mode: write the answer first; the mark scheme is read in the background and shown when asked for */
 function interpretAttempt(s,q,c){
-  return`<div class="card stack"><h2>Your answer to Q${esc(q.label)}</h2><p class="small mut">Answer the question first, on screen or on paper. Then open the mark scheme${selfMark(s,q)?' (Claude writes one, as none was attached)':''} and mark yourself.</p>
+  return`<div class="card stack"><h2>Your answer to Q${esc(q.label)}</h2><p class="small mut">Answer the question first, on screen or on paper. Then open the mark scheme${selfMark(s,q)?' (Gemini writes one, as none was attached)':''} and mark yourself.</p>
     ${padHtml(c,'attempt',()=>saveSess(s),s.imgs||(s.imgs=[]),'Write your answer on screen',true,false)}
     <div class="row between"><button class="btn sm quiet" data-act="skipq">Skip question</button><button class="btn" data-act="msreveal" ${canAI()?'':'disabled'}>Show the mark scheme</button></div><div id="busy" hidden></div></div>`;
 }
@@ -3880,12 +4454,12 @@ function tutorPane(s,q,c){
   const L='Q'+(s.mode==='retry'?'':q.label);
   if(s.mode==='interpret'&&c.hide&&['extract','extracting','msview'].includes(c.phase))return interpretAttempt(s,q,c);
   switch(c.phase){
-  case'attempt':return`<div class="card stack"><h2>Send your attempt to ${s.mode==='retry'?'this question':esc(L)}</h2>${isCarried(s,c)?`<p class="carry small"><b>Using your photo${c.attempt.length>1?'s':''} from Q${esc(c.carried)}.</b> Claude will find your ${esc(L)} answer in ${c.attempt.length>1?'them':'it'}, so just press Send. If it isn't there, remove the photo and add another.</p>`:`<p class="small mut">${padCanSend()?'Write it on screen, or photograph or screenshot your working.':'Photograph or screenshot your working.'} One photo with all your answers on it is fine: it's kept for the next parts and questions, so you only send it once.</p>`}
+  case'attempt':return`<div class="card stack"><h2>Send your attempt to ${s.mode==='retry'?'this question':esc(L)}</h2>${isCarried(s,c)?`<p class="carry small"><b>Using your photo${c.attempt.length>1?'s':''} from Q${esc(c.carried)}.</b> Gemini will find your ${esc(L)} answer in ${c.attempt.length>1?'them':'it'}, so just press Send. If it isn't there, remove the photo and add another.</p>`:`<p class="small mut">${padCanSend()?'Write it on screen, or photograph or screenshot your working.':'Photograph or screenshot your working.'} One photo with all your answers on it is fine: it's kept for the next parts and questions, so you only send it once.</p>`}
     ${padHtml(c,'attempt',()=>saveSess(s),s.imgs||(s.imgs=[]),'Write your answer on screen')}
     ${attachBlock(photosOnly(c.attempt),'attatt','rmatt','Attach your attempt')}
     <details ${c.typed?'open':''}><summary class="small" style="color:var(--blue2)">Or type your answer instead</summary><textarea id="typed" style="margin-top:8px" placeholder="Type your answer">${esc(c.typed)}</textarea></details>
-    <div class="row between"><button class="btn sm quiet" data-act="skipq">Skip question</button><span class="row">${s.mode==='attempt'?`<button class="btn ghost" data-act="peekms" ${canAI()?'':'disabled'}>Skip to the mark scheme</button>`:''}<button class="btn" data-act="sendatt" ${canAI()?'':'disabled'}>Send attempt to ${s.mode==='retry'?'Claude':esc(L)}</button></span></div></div>`;
-  case'extract':return`<div class="card stack"><h2>Mark scheme for Q${esc(q.label)}</h2><p class="small mut">Claude will pull out the marking points so you can mark yourself.</p><button class="btn" data-act="doextract" ${canAI()?'':'disabled'}>Show the mark scheme</button></div>`;
+    <div class="row between"><button class="btn sm quiet" data-act="skipq">Skip question</button><span class="row">${s.mode==='attempt'?`<button class="btn ghost" data-act="peekms" ${canAI()?'':'disabled'}>Skip to the mark scheme</button>`:''}<button class="btn" data-act="sendatt" ${canAI()?'':'disabled'}>Send attempt to ${s.mode==='retry'?'Gemini':esc(L)}</button></span></div></div>`;
+  case'extract':return`<div class="card stack"><h2>Mark scheme for Q${esc(q.label)}</h2><p class="small mut">Gemini will pull out the marking points so you can mark yourself.</p><button class="btn" data-act="doextract" ${canAI()?'':'disabled'}>Show the mark scheme</button></div>`;
   case'marking':case'extracting':return`<div class="card"><div id="busy"></div>${BUSY?'':`<div class="busy"><b>Interrupted.</b><button class="btn sm" data-act="redo">Try again</button></div>`}</div>`;
   case'marked':return markedSlide(s,q,c);
   case'msview':return c.peek?peekSlide(s,q,c):interpretSlide(s,q,c);
@@ -3897,7 +4471,7 @@ function tutorPane(s,q,c){
 function pointsList(points,mode){
   return`<ul class="mp">${points.map(p=>{const lost=p.got<p.marks;return`<li class="${mode==='plain'?'':lost?'no':'yes'}"><span class="tk">${mode==='plain'?'•':lost?'✗':'✓'}</span><span>${p.part?`<b>${esc(p.part)}</b> `:''}${esc(p.text)}${p.comment&&mode!=='plain'?`<br><span class="small mut">${esc(p.comment)}</span>`:''}</span><span class="small mut nowrap">${mode==='plain'?p.marks:p.got+'/'+p.marks}</span></li>`}).join('')}</ul>`;
 }
-const SELFNOTE='<p class="selfnote small"><b>Claude\'s own mark scheme.</b> No mark scheme was attached, so Claude worked out the answer and wrote these marking points. Check anything that looks wrong.</p>';
+const SELFNOTE='<p class="selfnote small"><b>The AI\'s own mark scheme.</b> No mark scheme was attached, so the AI worked out the answer and wrote these marking points. Check anything that looks wrong.</p>';
 function markedSlide(s,q,c){
   const r=c.result,lost=r.points.filter(p=>p.got<p.marks),phys=isPhys(s);
   const next=!lost.length||(!phys&&r.slip)?'Next question':phys?'Next: label the marks you lost':'Next: walk-through and a similar question';
@@ -4114,7 +4688,7 @@ ACT.sendatt=async(d={})=>{
   const s=S_(),c=s.cur,q=s.qs[s.qi];keepTyped(c);const prev=c.result;
   const blank=!c.attempt.length&&!c.typed.trim()&&!d.again;
   if(blank&&!await confirmBox('Send a blank answer?',`Leaving it blank means you couldn't answer it, so ${s.mode==='retry'?'it':'Q'+esc(q.label)} scores 0. You'll still see the mark scheme and a full worked solution${isPhys(s)?'':', then a walk-through and a similar question'}.`,'Send it blank',false))return;
-  if(c.attempt.length&&!canImages()&&!c.typed.trim()){toast('Photos cannot be sent to Claude in this view. Type your answer instead.');return}
+  if(c.attempt.length&&!canImages()&&!c.typed.trim()){toast('Photos cannot be sent to Gemini in this view. Type your answer instead.');return}
   if(photosOnly(c.attempt).length&&s.mode==='attempt'&&s.pace!=='pack')s.carry={ids:photosOnly(c.attempt).slice(-4),from:q.label};
   stamp(c);c.phase='marking';saveSess(s);route();
   try{
@@ -4315,7 +4889,7 @@ ACT.endsess=async d=>{
   if(s.mode==='retry'){if(!await confirmBox('Stop this retry?','Nothing is recorded for it.','Stop'))return;for(const id of s.imgs||[])Store.delFile(id);delete S.ps[s.id];S.pref['act_'+s.subject]=null;touch(['practice','progress','ps-'+s.id]);go(s.subject+'-retry');return}
   const marked=s.results.filter(r=>!r.skipped),done=s.summarised||[],fresh=marked.filter(r=>!done.includes(r.label)),left=leftQs(s).length;
   const leftNote=left?` You have ${left} of ${s.qs.length} question${s.qs.length>1?'s':''} left. You can continue this session later from Your sessions.`:'';
-  if(!await confirmBox('End this session?',(fresh.length?'Claude will record your strengths and weaknesses and write similar questions for the ones you found hardest. They go into Retry.':marked.length?'Nothing new has been marked since last time, so nothing new will be recorded.':'No questions have been marked, so nothing will be recorded.')+leftNote,'End session'))return;
+  if(!await confirmBox('End this session?',(fresh.length?'Gemini will record your strengths and weaknesses and write similar questions for the ones you found hardest. They go into Retry.':marked.length?'Nothing new has been marked since last time, so nothing new will be recorded.':'No questions have been marked, so nothing will be recorded.')+leftNote,'End session'))return;
   if(fresh.length&&canAI()){
     try{
       const r=await ai('end-session',`A student has just finished a ${SUBJ[s.subject].course} practice session. Their results:
@@ -4348,7 +4922,7 @@ function retryView(subj){
   const items=[...S.retry[subj]].sort((a,b)=>(a.best!=null)-(b.best!=null)||b.created-a.created);
   const ins=S.ins.filter(i=>i.subject===subj).slice(-3).reverse();
   return`<p class="mut small" style="margin:0">${SUBJ[subj].name} · ${SUBJ[subj].short}</p><h1>Retry</h1>${subjTabs(subj,subj+'-retry')}${aiNote()}
-  <div class="grid g2" style="align-items:start"><div class="card"><h2>Questions to retry</h2><p class="small mut">Written by Claude when you end a practice session, similar to the questions you found hardest, plus any custom questions you've made. Each attempt is marked the same way.</p>
+  <div class="grid g2" style="align-items:start"><div class="card"><h2>Questions to retry</h2><p class="small mut">Written by the AI when you end a practice session, similar to the questions you found hardest, plus any custom questions you've made. Each attempt is marked the same way.</p>
   ${items.length?`<div class="list" style="margin-top:12px">${items.map(x=>`<div class="item"><div class="row between"><span class="row">${x.custom?'<span class="chip a">Custom</span>':''}<span class="chip b">${esc(x.topic||'Mixed')}</span><span class="chip">${x.marks} mark${x.marks>1?'s':''}</span></span>${x.best!=null?`<span class="small" style="color:${rg(pct(x.best,x.marks))}">Best ${x.best}/${x.marks}</span>`:'<span class="small mut">Not tried</span>'}</div>
   <div class="small">${esc(x.question.length>220?x.question.slice(0,217)+'…':x.question)}</div><span class="tiny dim">From ${esc(x.from)} · ${fmtDate(x.created)}</span>
   <div class="row"><button class="btn sm" data-act="startretry" data-id="${x.id}" data-subj="${subj}" ${canAI()?'':'disabled'}>${x.tries?'Try again':'Attempt'}</button><button class="btn sm danger" data-act="delretry" data-id="${x.id}" data-subj="${subj}">Delete</button></div></div>`).join('')}</div>`:'<div class="empty" style="margin-top:12px">Nothing to retry yet. End a practice session and questions similar to your weakest ones appear here.</div>'}</div>
@@ -4385,7 +4959,7 @@ function askRender(){
   box.className=ASKP.open?'open':'';box.setAttribute('aria-label','Ask a question');
   document.body.classList.toggle('askon',ASKP.open);
   box.innerHTML=ASKP.open?`<div class="askh"><div><b>Ask a question</b><span class="small mut">Stuck on how to do ${esc(L)}? Ask about any step</span></div><button class="btn sm quiet" data-act="askclose">Close</button></div>
-   <div class="askl" id="askl">${list.length?list.map(m=>`<div class="askq">${esc(m.q)}</div><div class="aska">${m.a?mdx(m.a,((askCtx()||{}).s||{}).subject)+svgImg(m.diagram,'Diagram')+graphHtml(m.graph):'<span class="small mut">Waiting for the answer…</span>'}</div>`).join(''):`<p class="small mut askhint">If the explanation hasn't clicked, ask how to do the part you're stuck on: where to start, why a step works, where a number comes from. Claude can see the question, the mark scheme, your working and the explanation you've been given, and will explain it a different way.</p>`}<div id="askbusy" hidden></div></div>
+   <div class="askl" id="askl">${list.length?list.map(m=>`<div class="askq">${esc(m.q)}</div><div class="aska">${m.a?mdx(m.a,((askCtx()||{}).s||{}).subject)+svgImg(m.diagram,'Diagram')+graphHtml(m.graph):'<span class="small mut">Waiting for the answer…</span>'}</div>`).join(''):`<p class="small mut askhint">If the explanation hasn't clicked, ask how to do the part you're stuck on: where to start, why a step works, where a number comes from. Gemini can see the question, the mark scheme, your working and the explanation you've been given, and will explain it a different way.</p>`}<div id="askbusy" hidden></div></div>
    <div class="askf"><textarea id="askin" rows="2" placeholder="Type your question" aria-label="Your question">${esc(ASKP.draft)}</textarea><button class="btn" data-act="asksend">Ask</button></div>`
    :`<button class="asktab" data-act="askopen" aria-label="Ask how to do this question"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9.6 9.4a2.5 2.5 0 0 1 4.8 1c0 1.6-2.4 2-2.4 3.4"/><circle cx="12" cy="16.9" r=".6" fill="currentColor"/></svg><span>Ask a question</span>${list.length?`<i>${list.length}</i>`:''}</button>`;
   if(ASKP.open){const l=document.getElementById('askl');if(l)l.scrollTop=l.scrollHeight}
@@ -4396,7 +4970,7 @@ ACT.askclose=()=>{ASKP.open=false;askRender()};
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='askin')ASKP.draft=e.target.value});
 document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='askin'&&e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();ACT.asksend()}});
 ACT.asksend=async()=>{
-  const x=askCtx();if(!x)return;if(BUSY){toast('Wait for Claude to finish first.');return}
+  const x=askCtx();if(!x)return;if(BUSY){toast('Wait for Gemini to finish first.');return}
   const{s,q,c}=x,box=document.getElementById('askin'),t=((box&&box.value)||ASKP.draft||'').trim();
   if(!t){toast('Type your question first.');return}
   const r=c.result,it=c.item,k=it&&it.content,im=imagesFor(s,q,c.attempt||[]),tx=await textFor(s,q);
@@ -4429,7 +5003,7 @@ ${dgRules(s)}`,{images:[...im.qp,...im.mp,...(c.peek?[]:im.a)],tier:'complex',la
 
 /* ================= Revision timetable =================
    You plan it: every session is added, moved, edited, skipped or deleted by you. Your progress data feeds insights,
-   and Claude can suggest sessions or a new time for a missed one, but a suggestion only reaches the timetable when you
+   and Gemini can suggest sessions or a new time for a missed one, but a suggestion only reaches the timetable when you
    confirm it. Nothing here creates, moves or deletes a session on its own.
    S.plan = {ss:{id:session}, av:{weekday:[["16:00","21:00"]]}, ex:[exam], recs:{at,src,items}}
    session = {id,subj,top:{k,id,l}|null,act,date:"YYYY-MM-DD"|"",start:"HH:MM",dur,notes,st:"planned"|"done"|"skipped",unsch,was,doneAt,created,updated,src} */
@@ -4778,11 +5352,11 @@ Already planned in the next 14 days:\n${soon.join('\n')||'(nothing)'}
 Exams: ${S.plan.ex.map(e=>`${e.n} on ${e.d} (${e.t})`).join('; ')}.
 Suggest one new date and start time in the next 14 days, after now. It must sit fully inside a free window, must not overlap anything already planned, and should avoid exam days. Prefer a time soon but not crammed against other sessions, and keep subjects balanced across the week.
 Reply with only JSON: {"date":"YYYY-MM-DD","start":"HH:MM","why":"one short sentence"}`,{tier:'quick',label:'Finding a time…'});
-      if(r&&/^\d{4}-\d\d-\d\d$/.test(r.date)&&/^\d\d:\d\d$/.test(r.start)){s={date:r.date,start:r.start};why=String(r.why||'');from='Claude suggests'}
+      if(r&&/^\d{4}-\d\d-\d\d$/.test(r.date)&&/^\d\d:\d\d$/.test(r.start)){s={date:r.date,start:r.start};why=String(r.why||'');from='Gemini suggests'}
     }catch(e){if(e&&e.name==='AbortError')return}
   }
   const bad=s&&(plStartT({date:s.date,start:s.start})<Date.now()||plClash(s.date,s.start,dur,x.id).length||(plHasAv()&&!plInAv(s.date,s.start,dur)));
-  if(!s||bad){const f=plFreeSlot(dur);if(f){s=f;from=bad?'Claude\'s time clashed, so here is the first free slot':'The first free slot in your availability';why=''}}
+  if(!s||bad){const f=plFreeSlot(dur);if(f){s=f;from=bad?'Gemini\'s time clashed, so here is the first free slot':'The first free slot in your availability';why=''}}
   if(!s){toast(plHasAv()?'No free time found in the next two weeks. Pick a time yourself.':'Set your availability first, or pick a time yourself.');planEdit(x,{re:true});return}
   const w=plWarn(s.date,s.start,dur,x.id);
   modal(`<h2 id="mtitle">Move this session?</h2><p><b>${esc(plTitle(x))}</b> (${plDurTxt(dur)})</p>
@@ -4859,8 +5433,8 @@ VIEWS['plan-ins']=()=>{
   const recs=R?R.items.filter(r=>r.state==='new'):[];
   return`${plHead('plan-ins')}
   <div class="card sec plrec"><div class="row between"><div><h2 style="margin:0">Suggestions</h2><p class="small mut" style="margin:4px 0 0">Ideas from your progress, exam dates and availability. None of them changes your timetable: add one only if you want it, and you'll confirm it first.</p></div><button class="btn" data-act="plrecs">${R?'Get new recommendations':'Get revision recommendations'}</button></div>
-   ${!canAI()&&aiReady?'<p class="small mut" style="margin:8px 0 0">Claude isn\'t available in this view, so suggestions come straight from your progress data.</p>':''}
-   ${R?`<p class="small mut" style="margin:10px 0 0">${R.src==='claude'?'From Claude':'From your progress data'}, ${new Date(R.at).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}.</p>`:''}
+   ${!canAI()&&aiReady?'<p class="small mut" style="margin:8px 0 0">No Gemini key is set up, so suggestions come straight from your progress data.</p>':''}
+   ${R?`<p class="small mut" style="margin:10px 0 0">${R.src==='claude'?'From the AI':'From your progress data'}, ${new Date(R.at).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}.</p>`:''}
    ${recs.length?`<div class="list" style="margin-top:10px">${recs.map(r=>plRecHtml(r)).join('')}</div>`:R?'<p class="small mut">You\'ve dealt with all of these. Ask for new ones any time.</p>':''}</div>
   <div class="grid g3 sec plsubj">${['physics','maths','phil'].map(s=>{const b=I.sub[s];return`<div class="card ${plCls(s)}"><h3 style="margin:0">${esc(PL_SUBJ[s])}</h3>${b.ex?`<p class="small" style="margin:6px 0"><b>${esc(b.ex.n.replace(/ \(.*\)$/,''))}</b> in ${plDaysTo(b.ex.d)} days</p>`:''}
     <p class="small mut" style="margin:0">Topics started</p><div class="meter"><i style="width:${pct(b.cov,b.n)}%"></i></div><p class="small mut" style="margin:2px 0 8px">${b.cov} of ${b.n}</p>
@@ -5106,18 +5680,166 @@ IC.people='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
 const RS_PAPER={R1:1,R2:1,R3:2,R4:2};
 const RS_INFO={1:{title:'Philosophy of religion and ethics',meta:'Paper 1 · 3 hours · 100 marks · 50% of the A-level'},2:{title:'Study of religion and dialogues',meta:'Paper 2 · 3 hours · 100 marks · 50% of the A-level'}};
 /* ================= backup ================= */
-VIEWS.backup=()=>`<h1>Backup and restore</h1><p class="mut" style="max-width:66ch">Your work saves automatically in this browser${Cloud.on?' and in a private cloud copy linked to your Claude account that only you can read':''}. Uploaded pages and photos stay in this browser. Export a backup now and then.</p>
-  <div class="grid g2 sec"><div class="card stack"><h2>Export</h2><label class="check"><input type="checkbox" id="bkImgs"> Include uploaded pages and photos (much larger file)</label><button class="btn" data-act="export">Export backup</button></div>
-  <div class="card stack"><h2>Restore</h2><p class="small mut">Merge keeps whichever record is newer. Replace swaps everything for the backup.</p><div class="row"><button class="btn ghost" data-act="importfile">Import backup file</button><button class="btn quiet" data-act="importpaste">Paste backup text</button></div></div></div>
-  <div class="card sec"><h2>Storage</h2><p class="small mut">${Store.mode==='idb'?'IndexedDB in this browser':Store.mode==='ls'?'Local storage in this browser (uploads are not kept after closing)':'Temporary memory only, so export before closing'}${Cloud.on?' + private cloud copy':''}. Claude ${canAI()?'is available on this page'+(canImages()?' and can read images':' but cannot read images here'):'is not available on this page'}.</p>
-  <div class="row" style="margin-top:10px"><button class="btn sm danger" data-act="resetmcq">Reset all multiple-choice progress</button></div></div>`;
+/* ================= Settings: Gemini key, appearance, focus tools and backups =================
+   Look settings live in localStorage ('study:ui', applied by the script in <head>), the Gemini key in 'study:gemini-key'.
+   Neither goes into backups or progress. */
+const UIX=()=>window.STUDYUI||{u:{},THEMES:{},FONTS:{},apply(){},set(){}};
+const uiU=()=>UIX().u;
+IC.gear='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
+IC.spark='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>';
+IC.brush='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.3 0 2-.8 2-1.8 0-1.4-1.3-1.7-1.3-3 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10.5" cy="7" r="1.2" fill="currentColor"/><circle cx="15.5" cy="7.5" r="1.2" fill="currentColor"/></svg>';
+IC.target='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>';
+IC.save='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>';
+const sw=(k,on,label)=>`<button type="button" class="switch" role="switch" aria-checked="${!!on}" data-act="uiflip" data-k="${k}" aria-label="${esc(label)}"></button>`;
+const segOf=(k,opts,cur)=>`<div class="seg" role="group">${opts.map(([v,l])=>`<button type="button" data-act="uiset" data-k="${k}" data-v="${v}" aria-pressed="${String(cur)===String(v)}">${l}</button>`).join('')}</div>`;
+const ORIGCOL={base:'#13203b',physics:'#2343c8',maths:'#f5a623',phil:'#7a3ec2'};
+VIEWS.backup=()=>{
+  const U=uiU(),X=UIX(),key=GEM.key(),pick=GEM.pick(),known=GM_LIST.some(m=>m[0]===pick),gm=GM_LIST.find(m=>m[0]===pick);
+  const ai=`<section class="card sec setc" id="set-ai"><div class="seth"><span class="sico">${IC.spark}</span><div><h2>Gemini AI</h2><p class="small mut">Marks your answers, writes custom and Retry questions, runs the Maths tutor and explains the questions you get wrong.</p></div><span class="gemstat ${key?'on':'off'}"><i></i>${key?'Connected':'Not set up'}</span></div>
+   <div><label class="f" for="gemkey">Your Gemini API key</label><div class="keyrow"><input type="password" id="gemkey" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Paste your key here" value="${esc(key)}"><button type="button" class="btn sm quiet" data-act="gemshow" aria-pressed="false">Show</button></div></div>
+   <div class="row"><button class="btn" data-act="gemsave">Save key</button><button class="btn ghost" data-act="gemtest" ${key?'':'disabled'}>Test it</button>${key?'<button class="btn quiet danger" data-act="gemclear">Remove key</button>':''}</div>
+   <p class="small" id="gemmsg" role="status" aria-live="polite" style="margin:0"></p>
+   <details class="howkey" ${key?'':'open'}><summary>How to get a free key (about 2 minutes)</summary><ol class="small"><li>Open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> and sign in with a Google account.</li><li>Press <b>Create API key</b>, then copy the key.</li><li>Paste it above, press <b>Save key</b>, and the page checks that it works.</li></ol></details>
+   <div><label class="f" for="gemmodel">Model</label><select id="gemmodel" data-ch="gemmodel">${GM_LIST.map(([v,n])=>`<option value="${v}" ${pick===v?'selected':''}>${esc(n)}</option>`).join('')}<option value="custom" ${known?'':'selected'}>Another model (type its name)…</option></select>
+   <p class="small mut" id="gemmdesc" style="margin:6px 0 0">${esc(gm?gm[2]:'Uses the model you typed, and falls back to Automatic if that one is unavailable.')}</p>
+   <input type="text" id="gemcustom" data-ch="gemcustom" placeholder="for example gemini-3.8-flash" value="${known?'':esc(pick)}" ${known?'hidden':''} style="margin-top:8px" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+   <p class="small mut" style="margin:0">Your key is kept only in this browser and is never put in backups. It is sent only to Google, with each request. Google may use what is sent on the free tier to improve its products, so don't upload anything private.</p></section>`;
+  const themes=Object.entries(X.THEMES||{}).map(([k,t])=>{const c=t.base?t:ORIGCOL;return`<button type="button" class="sw" data-act="uiset" data-k="theme" data-v="${k}" aria-pressed="${U.theme===k}"><span class="dots"><i style="background:${c.base}"></i><i style="background:${c.physics}"></i><i style="background:${c.maths}"></i><i style="background:${c.phil}"></i></span><b>${esc(t.n)}</b><span>${esc(t.d)}</span></button>`}).join('');
+  const fonts=Object.entries(X.FONTS||{}).map(([k,f])=>`<button type="button" class="fp f-${k}" data-act="uiset" data-k="font" data-v="${k}" aria-pressed="${U.font===k}"><span class="fpn">${esc(f.n)}: The quick brown fox, 3x² + 2</span><span class="fpd">${esc(f.d)}</span><span class="tick" aria-hidden="true">✓</span></button>`).join('');
+  const look=`<section class="card sec setc" id="set-look"><div class="seth"><span class="sico">${IC.brush}</span><div><h2>Appearance</h2><p class="small mut">Saved on this device only. Changes show straight away.</p></div></div>
+   <div class="setrow"><div><b>Dark mode</b><p class="small mut">Easier on the eyes at night. "Match device" follows your iPad's setting.</p></div>${segOf('dark',[['off','Off'],['on','On'],['auto','Match device']],U.dark)}</div>
+   <div><h3 style="margin:4px 0 4px">Colour theme</h3><p class="small mut" style="margin:0 0 10px">The colour of buttons and of each subject. Each subject keeps one colour everywhere, so you always know where you are.</p><div class="swatches">${themes}</div></div>
+   <div><h3 style="margin:8px 0 4px">Font</h3><p class="small mut" style="margin:0 0 10px">Used for all reading text. Headings keep the style of your look.</p><div class="fontpick">${fonts}</div></div>
+   <div class="setrow"><div><b>Roomier text</b><p class="small mut">More space between letters, words and lines.</p></div>${sw('space',+U.space,'Roomier text')}</div>
+   <div class="setrow"><div><b>Animations</b><p class="small mut">Full: confetti and small movements when you get things right. Calm: everything stays still.</p></div>${segOf('motion',[['full','Full'],['calm','Calm']],U.motion)}</div>
+   <div><h3 style="margin:8px 0 4px">Look</h3><p class="small mut" style="margin:0 0 4px">The overall style. Works with any colour theme, font and dark mode.</p>${lookTiles()}</div></section>`;
+  const focus=`<section class="card sec setc" id="set-focus"><div class="seth"><span class="sico">${IC.target}</span><div><h2>Focus tools</h2><p class="small mut">Less on screen, a study timer, and keys for fast multiple choice.</p></div></div>
+   <div class="setrow"><div><b>Focus mode</b><p class="small mut">Shrinks the menu to icons and removes the background pattern. Also on the target button in the top bar.</p></div>${sw('focus',+U.focus,'Focus mode')}</div>
+   <div class="setrow"><div><b>Study timer (Pomodoro)</b><p class="small mut">Work for a set time, then take a short break. It sits in the top bar, keeps running when you change page, and its break starts by itself.</p></div>${sw('pomo',+U.pomo,'Show the study timer')}</div>
+   <div class="pomoset"><label>Focus <select data-ch="pomoset" data-k="pomoF">${[15,20,25,30,35,40,45,50].map(m=>`<option value="${m}" ${+U.pomoF===m?'selected':''}>${m} min</option>`).join('')}</select></label><label>Break <select data-ch="pomoset" data-k="pomoB">${[3,5,10,15].map(m=>`<option value="${m}" ${+U.pomoB===m?'selected':''}>${m} min</option>`).join('')}</select></label><label class="check" style="min-height:0">${sw('pomoSnd',+U.pomoSnd,'Chime at the end')} Chime at the end</label></div>
+   <div class="setrow"><div><b>Keyboard shortcuts for multiple choice</b><p class="small mut">They pause by themselves while you type in a box.</p></div>${sw('keys',+U.keys,'Keyboard shortcuts')}</div>
+   <div class="keys small"><span><kbd>1</kbd>–<kbd>4</kbd> or <kbd>A</kbd>–<kbd>D</kbd></span><span>Choose an answer</span><span><kbd>Enter</kbd></span><span>Submit your answer (then Next)</span><span><kbd>Space</kbd></span><span>Next question</span><span><kbd>F</kbd></span><span>Flag the question to come back to</span><span><kbd>⌘</kbd>/<kbd>Ctrl</kbd> <kbd>Z</kbd></span><span>Undo on the writing pad (add <kbd>Shift</kbd> to redo)</span></div></section>`;
+  const backup=`<section class="card sec setc" id="set-backup"><div class="seth"><span class="sico">${IC.save}</span><div><h2>Backup and restore</h2><p class="small mut">Your work saves automatically in this browser${Cloud.on?' and in a private cloud copy linked to your Claude account that only you can read':''}. Uploaded pages and photos stay in this browser. Export a backup now and then.</p></div></div>
+   <div class="grid g2"><div class="stack"><h3 style="margin:0">Export</h3><label class="check"><input type="checkbox" id="bkImgs"> Include uploaded pages and photos (much larger file)</label><div><button class="btn" data-act="export">Export backup</button></div></div>
+   <div class="stack"><h3 style="margin:0">Restore</h3><p class="small mut" style="margin:0">Merge keeps whichever record is newer. Replace swaps everything for the backup.</p><div class="row"><button class="btn ghost" data-act="importfile">Import backup file</button><button class="btn quiet" data-act="importpaste">Paste backup text</button></div></div></div>
+   <p class="small mut" style="margin:0">Storage: ${Store.mode==='idb'?'IndexedDB in this browser':Store.mode==='ls'?'Local storage in this browser (uploads are not kept after closing)':'Temporary memory only, so export before closing'}${Cloud.on?' + private cloud copy':''}. Gemini ${canAI()?'is connected ('+esc(GEM.pick()==='auto'?'Automatic model choice':GEM.pick())+')':'is not set up yet: add your key above'}.</p>
+   <div class="row"><button class="btn sm danger" data-act="resetmcq">Reset all multiple-choice progress</button></div></section>`;
+  return`<p class="mut small" style="margin:0">Study · on this device</p><h1>Settings</h1><nav class="setjump" aria-label="Settings sections"><a href="#backup" data-jump="set-ai">Gemini AI</a><a href="#backup" data-jump="set-look">Appearance</a><a href="#backup" data-jump="set-focus">Focus tools</a><a href="#backup" data-jump="set-backup">Backup</a></nav>${ai}${look}${focus}${backup}`;
+};
+document.addEventListener('click',e=>{const a=e.target.closest('[data-jump]');if(!a)return;e.preventDefault();const t=document.getElementById(a.dataset.jump);if(t)t.scrollIntoView({behavior:calm()?'auto':'smooth',block:'start'})});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='gemkey'){e.preventDefault();ACT.gemsave()}});
+ACT.uiset=(d)=>{UIX().set(d.k,d.v);if(d.k==='dark'||d.k==='theme'||d.k==='font')fx('done');uiSyncAll();if(view==='backup'){const y=scrollY;route();scrollTo(0,y)}};
+ACT.uiflip=(d)=>{const v=+uiU()[d.k]?0:1;UIX().set(d.k,v);uiSyncAll();if(view==='backup'){const y=scrollY;route();scrollTo(0,y)}};
+ACT.focustog=()=>{const v=+uiU().focus?0:1;UIX().set('focus',v);uiSyncAll();toast(v?'Focus mode on: fewer things on screen.':'Focus mode off.')};
+CHG.pomoset=el=>{UIX().set(el.dataset.k,+el.value);const x=POMO.st();if(!x.end){x.left=null;POMO.save(x)}pomoSync()};
+function uiSyncAll(){const U=uiU();for(const b of $$('[data-act=focustog]'))b.setAttribute('aria-pressed',String(!!+U.focus));pomoSync()}
+ONROUTE.push(uiSyncAll);
+/* ---------- the Gemini key ---------- */
+ACT.gemshow=(d,b)=>{const i=$('#gemkey');if(!i)return;const show=i.type==='password';i.type=show?'text':'password';b.textContent=show?'Hide':'Show';b.setAttribute('aria-pressed',String(show))};
+ACT.gemsave=async()=>{
+  const i=$('#gemkey');if(!i)return;const v=i.value.replace(/\s+/g,'');
+  if(!v){toast('Paste your key first.');i.focus();return}
+  if(v.length<20||/[^A-Za-z0-9_\-.]/.test(v)){toast('That doesn’t look like a Gemini API key. Copy it again from Google AI Studio.');return}
+  if(!lsSet(GKEY,v)){toast('This browser would not save the key (storage is blocked).');return}
+  await gemSync();route();toast('Key saved.');ACT.gemtest();
+};
+ACT.gemtest=async()=>{
+  const m=$('#gemmsg');if(!GEM.key()){toast('Save a key first.');return}
+  if(m){m.className='small';m.textContent='Checking your key with Gemini…'}
+  try{const t=await GEM.run('Reply with just the word OK.',{modelTier:'quick'});if(m){m.className='small ok-t';m.innerHTML=`<b style="color:var(--okt)">✓ It works.</b> Gemini answered using <b>${esc(GEM.last)}</b>.`}fx('right',m)}
+  catch(e){if(m){m.className='small';m.innerHTML=`<b style="color:var(--badt)">✗ ${esc(aiErr(e))}</b>${e&&e.message&&e.code!=='no_key'?`<br><span class="mut">${esc(String(e.message).slice(0,200))}</span>`:''}`}}
+};
+ACT.gemclear=async()=>{if(!await confirmBox('Remove your Gemini key?','Marking, questions and the tutor stop working on this device until you add a key again.','Remove key',true))return;lsSet(GKEY,'');await gemSync();route();toast('Key removed from this device.')};
+CHG.gemmodel=el=>{const v=el.value,c=$('#gemcustom'),dd=$('#gemmdesc');
+  if(v==='custom'){if(c){c.hidden=false;c.focus()}if(dd)dd.textContent='Uses the model you typed, and falls back to Automatic if that one is unavailable.';return}
+  if(c)c.hidden=true;lsSet(GMOD,v==='auto'?'':v);const g=GM_LIST.find(m=>m[0]===v);if(dd&&g)dd.textContent=g[2];toast('Model: '+(g?g[1]:v)+'.')};
+CHG.gemcustom=el=>{const v=el.value.trim().replace(/^models\//,'');if(v&&!/^[a-z0-9][a-z0-9.\-_]{2,60}$/i.test(v)){toast('Type a model name such as gemini-3.8-flash.');return}lsSet(GMOD,v||'');toast(v?'Model: '+v+'.':'Model: Automatic.')};
+
+/* ================= Pomodoro: a 25/5 study timer in the top bar =================
+   Its state is a deadline in localStorage, so it keeps time across pages, reloads and a sleeping iPad. */
+const POMO={k:'study:pomo',
+  st(){let x={};try{x=JSON.parse(lsGet(this.k,'{}'))||{}}catch(e){x={}}x.m=x.m==='break'?'break':'focus';if(x.day!==dayKey()){x.day=dayKey();x.n=0}return x},
+  save(x){lsSet(this.k,JSON.stringify(x))},
+  len(m){const U=uiU();return Math.max(1,(m==='break'?+U.pomoB||5:+U.pomoF||25))*60000},
+  left(x){return x.end?Math.max(0,x.end-Date.now()):(x.left>0?x.left:this.len(x.m))}
+};
+const POMO_IC='<svg viewBox="0 0 36 36" aria-hidden="true"><circle class="pr-bg" cx="18" cy="18" r="14" stroke-width="4"/><circle class="pr-fg" cx="18" cy="18" r="14" stroke-width="4" stroke-dasharray="87.96" stroke-dashoffset="0"/></svg>';
+const pomoHtml=()=>`<button type="button" class="pomo" data-act="pomo" aria-haspopup="dialog" aria-label="Study timer">${POMO_IC}<span class="pt">25:00</span><span class="pl">Focus</span></button>`;
+function pomoSync(){
+  const on=!!+uiU().pomo,x=POMO.st(),left=POMO.left(x),len=POMO.len(x.m),run=!!x.end,t=mmss(left/1000);
+  for(const b of $$('.pomo')){b.hidden=!on;b.dataset.m=x.m;b.toggleAttribute('data-run',run);
+    const pt=b.querySelector('.pt'),pl=b.querySelector('.pl'),fg=b.querySelector('.pr-fg');
+    if(pt&&pt.textContent!==t)pt.textContent=t;if(pl)pl.textContent=x.m==='break'?'Break':run?'Focus':'Focus';
+    if(fg)fg.style.strokeDashoffset=String(87.96*(1-left/len));
+    b.setAttribute('aria-label',`Study timer: ${x.m==='break'?'break':'focus'}, ${t} left${run?'':', paused'}`)}
+  const pop=$('#pomopop');if(pop&&!pop.hidden)pomoPop(true);
+  const base='Study';document.title=on&&run?`${x.m==='break'?'☕':'●'} ${t} · ${base}`:base;
+}
+function pomoChime(kind){
+  if(!+uiU().pomoSnd)return;const c=sfxCtx();if(!c)return;
+  try{const t=c.currentTime+.03;if(kind==='focus'){[659.25,783.99,987.77,1318.5].forEach((f,i)=>sfxTone(c,f,t+i*.16,.55,'sine',.16))}else{[880,659.25,523.25].forEach((f,i)=>sfxTone(c,f,t+i*.2,.6,'triangle',.14))}}catch(e){}
+}
+function pomoTick(){
+  const x=POMO.st();
+  if(x.end&&Date.now()>=x.end){
+    if(x.m==='focus'){x.n=(x.n||0)+1;x.m='break';x.end=Date.now()+POMO.len('break');x.left=null;POMO.save(x);pomoChime('focus');
+      toast(`Focus block done (${x.n} today). Take a ${+uiU().pomoB||5}-minute break: stand up, stretch, drink some water.`);
+      for(const b of $$('.pomo:not([hidden])')){b.classList.remove('ding');void b.offsetWidth;b.classList.add('ding');if(b.offsetParent)burst(b,true)}}
+    else{x.m='focus';x.end=null;x.left=null;POMO.save(x);pomoChime('break');toast('Break over. Start the next focus block when you’re ready.');
+      for(const b of $$('.pomo:not([hidden])')){b.classList.remove('ding');void b.offsetWidth;b.classList.add('ding')}}
+  }
+  pomoSync();
+}
+setInterval(pomoTick,1000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pomoTick()});
+function pomoPop(refresh){
+  let pop=$('#pomopop');
+  if(!pop){pop=document.createElement('div');pop.id='pomopop';pop.className='pomopop';pop.setAttribute('role','dialog');pop.setAttribute('aria-label','Study timer');pop.hidden=true;document.body.appendChild(pop)}
+  const x=POMO.st(),run=!!x.end,left=POMO.left(x),fresh=!run&&!(x.left>0);
+  pop.dataset.m=x.m;
+  pop.innerHTML=`<div class="row between"><span class="pmode"><i></i>${x.m==='break'?'Break':'Focus'}${run?'':fresh?'':' · paused'}</span><button class="btn sm quiet" data-act="pomoclose" aria-label="Close">✕</button></div>
+   <div class="pbig" aria-live="off">${mmss(left/1000)}</div>
+   <div class="row"><button class="btn" data-act="pomogo">${run?'Pause':fresh?(x.m==='break'?'Start break':'Start focus'):'Resume'}</button><button class="btn quiet" data-act="pomoreset" ${fresh?'disabled':''}>Reset</button><button class="btn quiet" data-act="pomoskip">${x.m==='break'?'Skip break':'Skip to break'}</button></div>
+   <div class="row between"><span class="small mut">Today: ${x.n||0} focus block${x.n===1?'':'s'}</span><span class="pdots" aria-hidden="true">${[0,1,2,3].map(i=>`<span class="${i<((x.n||0)%4||((x.n||0)&&!((x.n||0)%4)?4:0))?'on':''}"></span>`).join('')}</span></div>
+   <a class="small" href="#backup" data-jump2="set-focus">Timer settings</a>`;
+  if(refresh)return;
+}
+function pomoPlace(anchor){const pop=$('#pomopop');if(!pop||!anchor)return;const r=anchor.getBoundingClientRect(),w=pop.offsetWidth||300;pop.style.top=Math.round(r.bottom+8)+'px';pop.style.left=Math.round(Math.max(12,Math.min(innerWidth-w-12,r.right-w)))+'px'}
+ACT.pomo=(d,b)=>{pomoPop();const pop=$('#pomopop');if(!pop.hidden&&pop._for===b){pop.hidden=true;return}pop._for=b;pop.hidden=false;pomoPlace(b);const g=pop.querySelector('[data-act=pomogo]');g&&g.focus()};
+ACT.pomoclose=()=>{const p=$('#pomopop');if(p)p.hidden=true};
+ACT.pomogo=()=>{const x=POMO.st();if(x.end){x.left=Math.max(1000,x.end-Date.now());x.end=null}else{x.end=Date.now()+POMO.left(x);x.left=null;sfxCtx()}POMO.save(x);pomoSync();pomoPop(true)};
+ACT.pomoreset=()=>{const x=POMO.st();x.end=null;x.left=null;POMO.save(x);pomoSync();pomoPop(true)};
+ACT.pomoskip=()=>{const x=POMO.st();x.m=x.m==='break'?'focus':'break';x.left=null;x.end=x.m==='break'?Date.now()+POMO.len('break'):null;POMO.save(x);pomoSync();pomoPop(true)};
+document.addEventListener('click',e=>{const p=$('#pomopop');if(!p||p.hidden)return;if(e.target.closest('#pomopop,.pomo'))return;p.hidden=true},true);
+document.addEventListener('click',e=>{const a=e.target.closest('[data-jump2]');if(!a)return;e.preventDefault();const p=$('#pomopop');if(p)p.hidden=true;const id=a.dataset.jump2;go('backup');setTimeout(()=>{const t=document.getElementById(id);t&&t.scrollIntoView({block:'start'})},60)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const p=$('#pomopop');if(p&&!p.hidden){p.hidden=true;e.stopPropagation()}}});
+addEventListener('resize',()=>{const p=$('#pomopop');if(p&&!p.hidden&&p._for)pomoPlace(p._for)});
+
+/* ================= the top bar: where you are (subject and section) and the timer ================= */
+const CRUMB={home:'Home',physics:'Physics',maths:'Maths',phil:'Philosophy and Ethics',plan:'Timetable',backup:'Settings'};
+const SUBV={mcq:'Multiple choice',practice:'Practice questions',retry:'Retry',packs:'Question bank',topics:'Topics',learn:'Learn',tut:'Tutor',sheets:'Revision sheets',sheet:'Revision sheet',essay:'Essays',e:'Essay question',new:'New essay question',write:'Writing an essay',res:'Essay result',model:'Model answer',mem:'Memorising',memlib:'Memorised answers',map:'Course map',notes:'Notes',ins:'Insights',set:'Timetable settings'};
+function crumbSync(){
+  const el=$('#crumb');if(!el)return;const i=view.indexOf('-'),a=i<0?view:view.slice(0,i),b=i<0?'':view.slice(i+1);
+  const top=CRUMB[a]||'Study',sub=b?(SUBV[b]||b.charAt(0).toUpperCase()+b.slice(1)):'';
+  el.innerHTML=`<span class="cdot" aria-hidden="true"></span><span>${esc(top)}</span>${sub?`<span class="csep" aria-hidden="true">›</span><span class="csub">${esc(sub)}</span>`:''}`;
+}
+ONROUTE.push(crumbSync);
+(function topBar(){
+  const top=$('header.top');if(!top)return;
+  const row=top.querySelector('.row');
+  if(!$('#crumb')){const c=document.createElement('span');c.id='crumb';c.className='tcrumb';top.insertBefore(c,row)}
+  if(row&&!row.querySelector('.pomo')){row.insertAdjacentHTML('afterbegin',`<button type="button" class="lookb focusb" data-act="focustog" aria-pressed="false" aria-label="Focus mode" title="Focus mode: fewer things on screen">${IC.target}</button>`+pomoHtml())}
+  const setTb=()=>{const h=Math.round(top.getBoundingClientRect().height);document.documentElement.style.setProperty('--tb',(getComputedStyle(top).display==='none'?0:h)+'px')};
+  setTb();if(window.ResizeObserver)new ResizeObserver(setTb).observe(top);addEventListener('resize',setTb);
+  const nav=$('#nav a[data-nav=backup]');if(nav){nav.innerHTML=IC.gear+'<span>Settings</span>';nav.setAttribute('aria-label','Settings')}
+  crumbSync();uiSyncAll();
+})();
 function b64(blob){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(blob)})}
 function dataToBlob(s){const m=/^data:([^;,]*)(;base64)?,([\s\S]*)$/.exec(s);if(!m)throw new Error('bad data');const bin=atob(m[3]);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:m[1]||'application/octet-stream'})}
 ACT.export=async()=>{
   const withImgs=$('#bkImgs')&&$('#bkImgs').checked,files={};
   if(withImgs)for(const id of Object.values(S.ess).flatMap(e=>[...(e.img||[]),...(e.att||[]).flatMap(a=>a.img||[])])){const b=await Store.getFile(id);if(b)files[id]=await b64(b)}
   if(withImgs)for(const id of Object.values(S.tut||{}).flatMap(t=>[...(t.ans&&t.ans.img||[]),...(t.log||[]).flatMap(l=>l.img||[])])){const b=await Store.getFile(id);if(b)files[id]=await b64(b)}
-  if(withImgs)for(const s of Object.values(S.ps))for(const id of [...s.pages.paper,...s.pages.ms,...(s.imgs||[])]){const b=await Store.getFile(id);if(b)files[id]=await b64(b);const t=await Store.getFile('tx-'+id);if(t)files['tx-'+id]=await b64(t)}
+  if(withImgs)for(const s of Object.values(S.ps))for(const id of [...s.pages.paper,...s.pages.ms,...(s.imgs||[])]){const b=await Store.getFile(id);if(b)files[id]=await b64(b);const t=await Store.getFile('tx-'+id);if(t)files['tx-'+id]=await b64(t);const y=await Store.getFile('ty-'+id);if(y)files['ty-'+id]=await b64(y)}
   const text=JSON.stringify({app:'the-revision-room',v:2,exported:new Date().toISOString(),state:S,files});
   const name='study-backup-'+dayKey()+'.json';
   if(DL){try{await DL.save({filename:name,data:new Blob([text],{type:'application/json'})});toast('Backup saved.');return}catch(e){if(e&&e.code==='declined'){toast('Backup not saved.');return}if(e&&e.code==='rate_limited'){toast('Please wait a moment and try again.');return}}}
@@ -5327,7 +6049,7 @@ VIEWS['phil-sheet']=()=>{
    ${p.topic!=='R4'?`<button class="btn ghost" data-act="essayon" data-id="${p.id}">Exam question on this</button>`:''}
    <button class="btn ghost" data-act="sedtoggle" data-id="${p.id}" aria-pressed="${editing}">${editing?'Stop editing':'Edit sheet'}</button>
   </div>
-  ${editing?`<div class="card sedon"><b>Editing this sheet</b><p class="small mut" style="margin:2px 0 ${edited?8:0}px">Tap Edit on any section to change it, or + Section below to add your own. Changes save as you type, on this device and in your backups, and model essays and Claude's help use your version.</p>${edited?`<div class="row"><button class="btn sm quiet danger" data-act="sedreset" data-id="${p.id}">Go back to the original sheet</button></div>`:''}</div>`:''}
+  ${editing?`<div class="card sedon"><b>Editing this sheet</b><p class="small mut" style="margin:2px 0 ${edited?8:0}px">Tap Edit on any section to change it, or + Section below to add your own. Changes save as you type, on this device and in your backups, and model essays and the AI's help use your version.</p>${edited?`<div class="row"><button class="btn sm quiet danger" data-act="sedreset" data-id="${p.id}">Go back to the original sheet</button></div>`:''}</div>`:''}
   <details class="toc"><summary><span>On this sheet</span><span class="caret">›</span></summary><div class="tocl">${toc.map(t=>`<button class="lv${t.lv}" data-act="jump" data-to="${t.id}">${inl(t.t)}</button>`).join('')}</div></details>
   <div class="sgrid"><article class="sheet">${body}</article><aside class="stoc" aria-label="On this sheet"><p class="small mut">On this sheet</p>${toc.map(t=>`<button class="lv${t.lv}" data-act="jump" data-to="${t.id}">${inl(t.t)}</button>`).join('')}</aside></div>
   <div class="card sfoot"><div class="row between"><div><b>${r?'You have marked this sheet as revised.':'Finished this sheet?'}</b><p class="small mut" style="margin:2px 0 0">${r?'It counts towards this topic on your course map.':'Mark it as revised so it counts on your course map.'}</p></div><button class="btn ${r?'ghost':''}" data-act="revised" data-id="${p.id}" aria-pressed="${r}">${r?'✓ Revised':'Mark as revised'}</button></div></div>
@@ -5349,7 +6071,7 @@ function essChips(e){
   const b=bestAtt(e),m=e.mem||{};
   return`<span class="chip">${e.len} marks</span>${e.p?`<span class="chip">${esc(ptTitle(e.p))}</span>`:''}${b?`<span class="chip lv${b.res.level}">Best: Level ${b.res.level}, ${b.res.mark}/${e.len}</span>`:''}${memDone(e)?'<span class="chip ok">Model answer memorised</span>':e.model&&m.st?`<span class="chip">Memorising: stage ${m.st} of 3</span>`:''}`;
 }
-function noAI(what){return canAI()?'':`<div class="banner small">${what} needs Claude, which is only available when this page is opened inside Claude.</div>`}
+function noAI(what){return canAI()?'':`<div class="banner small">${what} needs Gemini. Add your free Gemini API key in <a href="#backup">Settings</a>.</div>`}
 
 /* ---------- essay home ---------- */
 VIEWS['phil-essay']=()=>{
@@ -5383,7 +6105,7 @@ function topicPicker(){
   +`<p class="small mut">The dialogues (Paper 2, Section B) are not listed: on the real paper they are 25-mark questions, not 10 or 15.</p>`;
 }
 function ptSelect(id,cur,auto){
-  return`<label class="f" for="${id}">Topic, so it counts on your course map</label><select id="${id}">${auto?`<option value="">${canAI()?'Let Claude work it out':'Not linked to a topic'}</option>`:''}${subjTopics('phil').map(t=>`<optgroup label="${esc(t.title)}">${t.points.map(p=>`<option value="${p.id}" ${cur===p.id?'selected':''}>${esc(p.title)}</option>`).join('')}</optgroup>`).join('')}</select>`;
+  return`<label class="f" for="${id}">Topic, so it counts on your course map</label><select id="${id}">${auto?`<option value="">${canAI()?'Let Gemini work it out':'Not linked to a topic'}</option>`:''}${subjTopics('phil').map(t=>`<optgroup label="${esc(t.title)}">${t.points.map(p=>`<option value="${p.id}" ${cur===p.id?'selected':''}>${esc(p.title)}</option>`).join('')}</optgroup>`).join('')}</select>`;
 }
 VIEWS['phil-new']=()=>{
   const head=`${philTabs('phil-essay')}<p class="small mut" style="margin:0 0 4px"><a href="#phil-essay">Essays</a> · New exam question</p><h1 style="margin:0 0 12px">New exam question</h1>`;
@@ -5403,7 +6125,7 @@ VIEWS['phil-new']=()=>{
    <div class="card stack sec">
     ${W.img.length?`<div class="thumbs">${W.img.map(id=>`<img data-img="${id}" alt="Your question">`).join('')}</div>`:`<p class="mut">Attach a photo, screenshot or PDF page with the question on it.</p>`}
     <div class="row"><button class="btn ${W.img.length?'ghost':''}" data-act="essup">${W.img.length?'Choose a different file':'Choose a file'}</button></div>
-    ${W.img.length?`<label class="f" for="qtype">The question${W.read?', as Claude read it. Check it and correct anything wrong':''}</label><textarea id="qtype" rows="4" placeholder="${canImages()?'':'Claude cannot read pictures here, so type the question from your picture.'}">${esc(W.q)}</textarea><div>${ptSelect('qtopic',W.p,true)}</div>`:''}
+    ${W.img.length?`<label class="f" for="qtype">The question${W.read?', as Gemini read it. Check it and correct anything wrong':''}</label><textarea id="qtype" rows="4" placeholder="${canImages()?'':'Gemini cannot read pictures here, so type the question from your picture.'}">${esc(W.q)}</textarea><div>${ptSelect('qtopic',W.p,true)}</div>`:''}
     <div class="row between">${back}${W.img.length?'<button class="btn" data-act="essuse">Use this question</button>':''}</div></div>`;
   /* generate */
   if(W.cand)return`${head}${stepper(2)}<div class="row between"><h2 style="margin:0">Your question</h2>${lenChip}</div>
@@ -5429,13 +6151,13 @@ ${philPts().map(p=>p.id+': '+p.title).join('\n')}
 Return JSON: {"q":"the question","marks":10 or 15 or null,"p":"point id or empty"}`,{images:W.img,tier:'quick',label:'Reading your question…'});
     W.q=String(out.q||'').trim();W.read=true;if(out.p&&PT[out.p]&&PT[out.p].subj==='phil')W.p=out.p;
     if(out.marks&&+out.marks!==W.len)toast(`That question looks like a ${out.marks}-mark question. You chose ${W.len} marks.`);
-    if(!W.q)toast('Claude could not read a question in that picture. Type it in instead.');
+    if(!W.q)toast('Gemini could not read a question in that picture. Type it in instead.');
   }catch(e){if(e&&e.name!=='AbortError')toast(e.message||'The question could not be read. Type it in instead.')}
   if(view==='phil-new')route();
 });
 ACT.essgen=async d=>{
   W.p=d.id;W.cand=null;const p=PT[d.id];if(!p)return;
-  if(!canAI()){route();toast('Writing a question needs Claude, which is only available inside Claude.');return}
+  if(!canAI()){route();toast('Writing a question needs your Gemini key. Add it in Settings.');return}
   const prev=essList().filter(e=>e.p===d.id).map(e=>e.q).slice(0,8);
   const sec={R1:'Paper 1 (7062/1), Section A: Philosophy of religion',R2:'Paper 1 (7062/1), Section B: Ethics and religion',R3:'Paper 2 (7062/2B), Section A: Study of religion, Christianity'}[p.topic];
   const style=W.len===10?`This is the first part of a two-part question and tests AO1 (knowledge and understanding) only. AQA 10-mark questions begin with a command word such as "Examine" or "Explain". Typical patterns:
@@ -5516,7 +6238,7 @@ VIEWS['phil-write']=()=>{
    <textarea id="ans" class="essay" data-ch="draft" data-id="${e.id}" placeholder="Write your answer here.">${esc(e.draft||'')}</textarea>
    ${micRow('ans')}
    ${padHtml(e.hw||(e.hw={img:[]}),'img',()=>essSave(e),null,'Or write it with your Apple Pencil')}
-   <details ${imgs.length?'open':''}><summary class="small">Or attach photos of a handwritten answer</summary><div class="stack" style="margin-top:10px">${imgs.length?`<div class="thumbs">${imgs.map(id=>`<img data-img="${id}" alt="Your handwritten answer">`).join('')}</div>`:''}<div class="row"><button class="btn sm ghost" data-act="ansup" data-id="${e.id}">${imgs.length?'Add more photos':'Attach photos'}</button>${imgs.length?`<button class="btn sm quiet" data-act="ansclr" data-id="${e.id}">Remove photos</button>`:''}</div>${imgs.length&&!canImages()?'<p class="small mut">Claude cannot read pictures here, so type your answer instead.</p>':''}</div></details>
+   <details ${imgs.length?'open':''}><summary class="small">Or attach photos of a handwritten answer</summary><div class="stack" style="margin-top:10px">${imgs.length?`<div class="thumbs">${imgs.map(id=>`<img data-img="${id}" alt="Your handwritten answer">`).join('')}</div>`:''}<div class="row"><button class="btn sm ghost" data-act="ansup" data-id="${e.id}">${imgs.length?'Add more photos':'Attach photos'}</button>${imgs.length?`<button class="btn sm quiet" data-act="ansclr" data-id="${e.id}">Remove photos</button>`:''}</div>${imgs.length&&!canImages()?'<p class="small mut">Gemini cannot read pictures here, so type your answer instead.</p>':''}</div></details>
    ${noAI('Marking')}
    <div class="row between"><a class="btn quiet" href="#phil-e/${e.id}">‹ Back</a><button class="btn" data-act="essmark" data-id="${e.id}">Submit for marking</button></div>
   </div>`;
@@ -5559,10 +6281,10 @@ ACT.essmark=async d=>{
   if($('#ans'))fxRun($('#ans'),false);
   const el=$('#ans'),text=el?el.value.trim():(e.draft||'').trim(),imgs=[...(W.ans&&W.ans.id===e.id?W.ans.img:[]),...(e.hw&&e.hw.img||[])];
   if(!text&&!imgs.length){toast('Write your answer, or attach photos of it, first.');return}
-  if(imgs.length&&!text&&!canImages()){toast('Claude cannot read pictures here. Type your answer instead.');return}
+  if(imgs.length&&!text&&!canImages()){toast('Gemini cannot read pictures here. Type your answer instead.');return}
   if(text&&wc(text)<40&&!await confirmBox('Mark a very short answer?',`Your answer is ${wc(text)} words. A ${e.len}-mark answer is usually ${ESS_INFO[e.len].words} words.`,'Mark it'))return;
   if(el)CHG.draft(el);
-  if(!canAI()){toast('Marking needs Claude, which is only available inside Claude.');return}
+  if(!canAI()){toast('Marking needs your Gemini key. Add it in Settings.');return}
   const sheet=e.p?await sheetFor(e.p,e.len,e.q):'';
   const prompt=`You are a senior AQA examiner marking A-level Religious Studies (7062). Mark this ${e.len}-mark answer exactly as AQA would: positively, crediting what is there, but rigorously, with no inflation. A mark is never raised to encourage the student. If you are unsure between two marks, give the lower.
 Question [${e.len} marks]: ${e.q}
@@ -5631,7 +6353,7 @@ const parasOf=e=>mparas(e).map(p=>p.join(' '));
 const modelText=e=>parasOf(e).join('\n\n');
 let MODELGO={};
 async function writeModel(e,again){
-  if(!canAI()){toast('Writing a model answer needs Claude, which is only available inside Claude.');return}
+  if(!canAI()){toast('Writing a model answer needs your Gemini key. Add it in Settings.');return}
   const sheet=e.p?await sheetFor(e.p,e.len,e.q):'';
   const I=ESS_INFO[e.len];
   const prompt=`Write a full-mark (Level 5, ${e.len}/${e.len}) model answer to this AQA A-level Religious Studies (7062) question, of the standard an A* student could write and memorise for the exam.
@@ -5708,10 +6430,10 @@ VIEWS['phil-model']=()=>{
   if(!e.model&&e.len===15&&!e.side)return`${head}<div class="card sec stack sidecard"><h2 style="margin:0">Which side do you want to argue?</h2><p class="mut" style="margin:0">The model answer will argue for the side you choose, from the introduction to the conclusion. It still explains the other side and why it is weaker, because Level 5 needs different views and critical analysis.</p>${sidePick(e)}${canAI()?'':noAI('Writing a model answer')}</div>`;
   if(!e.model)return`${head}<div class="card sec stack"><h2 style="margin:0">Model answer</h2>${canAI()?`<p class="mut">A full-mark answer is being written for this question${e.side?`, ${e.side==='agree'?'agreeing':'disagreeing'} with the statement`:''}, based on the revision sheet for its topic.</p><div class="row"><button class="btn" data-act="modelgo" data-id="${e.id}">Write the model answer</button></div>`:noAI('Writing a model answer')}</div>`;
   const P=mparas(e),m=e.mem||{},words=wc(modelText(e));
-  if(MEDIT&&MEDIT.id===e.id)return`${head}<div class="card sec model stack"><h2 style="margin:0">Edit the model answer</h2><p class="small mut" style="margin:0">Change any wording you like. Start each new paragraph on a new line.${e.mem?' Saving a change starts your memorisation of this answer again.':''}</p><textarea id="medit" class="essay big" data-id="${e.id}" aria-label="Model answer">${esc(MEDIT.text)}</textarea><span class="small mut" id="mewc">${wc(MEDIT.text)} words</span><div class="row"><button class="btn" data-act="modelsave" data-id="${e.id}">Save changes</button><button class="btn quiet" data-act="modelcancel" data-id="${e.id}">Cancel</button>${e.model.orig?`<button class="btn quiet" data-act="modelrestore" data-id="${e.id}">Restore Claude's original</button>`:''}</div></div>`;
+  if(MEDIT&&MEDIT.id===e.id)return`${head}<div class="card sec model stack"><h2 style="margin:0">Edit the model answer</h2><p class="small mut" style="margin:0">Change any wording you like. Start each new paragraph on a new line.${e.mem?' Saving a change starts your memorisation of this answer again.':''}</p><textarea id="medit" class="essay big" data-id="${e.id}" aria-label="Model answer">${esc(MEDIT.text)}</textarea><span class="small mut" id="mewc">${wc(MEDIT.text)} words</span><div class="row"><button class="btn" data-act="modelsave" data-id="${e.id}">Save changes</button><button class="btn quiet" data-act="modelcancel" data-id="${e.id}">Cancel</button>${e.model.orig?`<button class="btn quiet" data-act="modelrestore" data-id="${e.id}">Restore the original</button>`:''}</div></div>`;
   return`${head}
   ${(e.model.v||0)<6?`<div class="banner sec"><b>This model answer was written before the latest changes</b> (clearer, more direct wording${e.len===15?', every criticism explained and judged, a conclusion that weighs the other side\'s best point, and your chosen side':''}). You can write a new one; memorisation of it starts again.${e.len===15?sidePick(e,1):`<div class="row" style="margin-top:10px"><button class="btn sm" data-act="modelgo" data-id="${e.id}" data-again="1">Write a new model answer</button></div>`}</div>`:''}
-  ${(e.model.v||0)>=6&&e.len===15?`<div class="sideline sec"><span class="chip ${e.model.side==='disagree'?'b':'ok'}">${e.model.side==='agree'?'Agrees with the statement':e.model.side==='disagree'?'Disagrees with the statement':'Side chosen by Claude'}</span>${canAI()?`<button class="btn quiet sm" data-act="modelside" data-id="${e.id}" data-v="${e.model.side==='agree'?'disagree':'agree'}">Argue the other side instead</button>`:''}</div>`:''}
+  ${(e.model.v||0)>=6&&e.len===15?`<div class="sideline sec"><span class="chip ${e.model.side==='disagree'?'b':'ok'}">${e.model.side==='agree'?'Agrees with the statement':e.model.side==='disagree'?'Disagrees with the statement':'Side chosen by the AI'}</span>${canAI()?`<button class="btn quiet sm" data-act="modelside" data-id="${e.id}" data-v="${e.model.side==='agree'?'disagree':'agree'}">Argue the other side instead</button>`:''}</div>`:''}
   <div class="card sec model"><div class="row between" style="margin-bottom:6px"><h2 style="margin:0">Model answer</h2><span class="row" style="gap:8px">${e.model.edited?'<span class="chip">Edited by you</span>':''}<span class="chip">${words} words · ${P.length} paragraphs · ${sentsOf(e).length} sentences</span>${listenBtn('model-'+e.id,P.map((_,i)=>'mp'+i).join(' '))}</span></div>
    ${P.map((p,i)=>`<div class="mpara"><p id="mp${i}">${esc(p.join(' '))}</p>${listenBtn('mp-'+e.id+'-'+i,'mp'+i)}</div>`).join('')}
   </div>
@@ -5741,7 +6463,7 @@ ACT.modelsave=async d=>{const e=S.ess[d.id];if(!e||!e.model||!MEDIT||MEDIT.id!==
   if(!e.model.orig)e.model.orig=e.model.paras;
   e.model.paras=paras;e.model.edited=Date.now();e.mem=null;MEDIT=null;essSave(e);route();toast('Your changes are saved.')};
 ACT.modelrestore=async d=>{const e=S.ess[d.id];if(!e||!e.model||!e.model.orig)return;
-  if(!await confirmBox("Restore Claude's original?",'Your edits are removed and the original wording comes back.'+(e.mem?' Your memorisation of this answer starts again.':''),'Restore'))return;
+  if(!await confirmBox("Restore the original?",'Your edits are removed and the original wording comes back.'+(e.mem?' Your memorisation of this answer starts again.':''),'Restore'))return;
   e.model.paras=e.model.orig;delete e.model.orig;delete e.model.edited;e.mem=null;MEDIT=null;essSave(e);route()};
 document.addEventListener('input',ev=>{const el=ev.target;if(el.id==='medit'&&MEDIT){MEDIT.text=el.value;const w=$('#mewc');if(w)w.textContent=wc(el.value)+' words'}});
 ACT.modelgo=async d=>{const e=S.ess[d.id];if(!e)return;if(d.again&&!await confirmBox('Write a different model answer?','The new answer replaces this one, and your memorisation progress on it starts again.','Write a new one'))return;writeModel(e,!!d.again)};
@@ -5787,7 +6509,7 @@ const MICIC='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke=
 const joinT=(a,b)=>{a=a||'';b=(b||'').trim();if(!b)return a;return a&&!/\s$/.test(a)?a+' '+b:a+b};
 function micRow(id){
   if(DICT&&!DICTOFF){const on=MIC.on&&MIC.t===id;return`<div class="row mic"><button type="button" class="btn sm ${on?'':'ghost'} micb" data-act="mic" data-t="${id}" aria-pressed="${on}">${on?STOPIC+' Stop':MICIC+' Speak'}</button><span class="small mut" id="micst-${id}" aria-live="polite">${on?'Listening… say your answer':'Type, or press Speak and say it'}</span></div>`}
-  return`<p class="small mut tip">${matchMedia('(pointer:coarse)').matches?'To speak instead of typing, tap the microphone on your keyboard.':'Speaking your answer works in Chrome, Edge or the Claude desktop app. Here, type it.'}</p>`;
+  return`<p class="small mut tip">${matchMedia('(pointer:coarse)').matches?'To speak instead of typing, tap the microphone on your keyboard.':'Speaking your answer works in Safari, Chrome or Edge. Here, type it.'}</p>`;
 }
 function micSync(){for(const b of $$('[data-act=mic]')){const on=MIC.on&&MIC.t===b.dataset.t;b.setAttribute('aria-pressed',on);b.classList.toggle('ghost',!on);b.innerHTML=on?STOPIC+' Stop':MICIC+' Speak';const s=document.getElementById('micst-'+b.dataset.t);if(s)s.textContent=on?'Listening… say your answer':'Type, or press Speak and say it'}}
 function wireDict(){
@@ -5795,7 +6517,23 @@ function wireDict(){
   DICT.onFinal(({text})=>{MIC.base=joinT(MIC.base,text);const el=MIC.t&&document.getElementById(MIC.t);if(el){el.value=MIC.base;el.dispatchEvent(new Event('input',{bubbles:true}));fxRun(el,false)}});
   DICT.onState(({state,reason})=>{MIC.on=state==='listening';if(!MIC.on&&reason==='not_granted'){DICTOFF=true;toast('The microphone was not allowed, so type your answer instead.');route()}micSync()});
 }
-(async()=>{try{const c=window.claude;if(c&&typeof c.use==='function'){DICT=await c.use('dictation');if(DICT){wireDict();if(/^(phil-(mem|write)|maths-tut)/.test(view))route()}}}catch(e){DICT=null}})();
+/* speaking an answer: Claude's dictation inside Claude, otherwise the browser's own speech recognition (Safari and Chrome) */
+function browserDict(){
+  const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return null;
+  let rec=null,P=()=>{},F=()=>{},St=()=>{};
+  return{onPartial(f){P=f},onFinal(f){F=f},onState(f){St=f},
+    start(){return new Promise((res,rej)=>{try{
+      rec=new R();rec.lang='en-GB';rec.continuous=true;rec.interimResults=true;let ok=false;
+      rec.onstart=()=>{ok=true;St({state:'listening'});res()};
+      rec.onresult=e=>{let mid='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)F({text:String(r[0].transcript||'').trim()});else mid+=r[0].transcript}P({text:mid.trim()})};
+      rec.onerror=e=>{const no=e.error==='not-allowed'||e.error==='service-not-allowed';St({state:'idle',reason:no?'not_granted':e.error});if(!ok)rej({code:no?'not_granted':'unavailable'})};
+      rec.onend=()=>St({state:'idle'});
+      rec.start()}catch(x){rej({code:'unavailable'})}})},
+    stop(){try{rec&&rec.stop()}catch(e){}return Promise.resolve()}};
+}
+(async()=>{try{const c=window.claude;if(c&&typeof c.use==='function')DICT=await c.use('dictation')}catch(e){DICT=null}
+  if(!DICT)DICT=browserDict();
+  if(DICT){wireDict();if(/^(phil-(mem|write)|maths-tut)/.test(view))route()}})();
 ACT.mic=d=>{
   if(!DICT||DICTOFF)return;
   if(MIC.on){DICT.stop().catch(()=>{});return}
@@ -5822,7 +6560,7 @@ Reply with only JSON: {"text":"the transcription"}`,{images:ids,label:'Reading y
 async function memHand(){
   const hw=MS.hw,el=$('#rec');if(!hw||!el)return true;
   const ids=(hw.img||[]).filter(isPen);if(!ids.length||hw.read===ids.join())return true;
-  if(!canImages()){toast('Claude cannot read handwriting here. Type your answer instead.');return false}
+  if(!canImages()){toast('Gemini cannot read handwriting here. Type your answer instead.');return false}
   try{const t=await readHand(ids);hw.read=ids.join();if(t){el.value=joinT(el.value.trim(),t);el.dispatchEvent(new Event('input',{bubbles:true}))}}
   catch(x){if(!(x&&x.name==='AbortError'))toast(aiErr(x));return false}
   return true;
@@ -5928,7 +6666,7 @@ Return JSON: {"pct":0-100 (share of the model's key content reproduced accuratel
   if(!fin){
     const per=parasOf(e).map((p,k)=>{const r=compare(p,said);return{k,miss:r.keysMiss}}),all=compare(modelText(e),said);
     const keys=keyIdx(modelText(e)).size,kept=keys-all.keysMiss.length,pctv=Math.round(100*(keys?0.5*kept/keys+0.5*all.sim:all.sim));
-    fin={pct:pctv,passed:pctv>=85&&all.keysMiss.length<=Math.floor(keys*0.1),got:[`${kept} of ${keys} key names, terms and figures`],miss:per.filter(x=>x.miss.length).map(x=>`Paragraph ${x.k+1}: ${[...new Set(x.miss)].slice(0,8).join(', ')}`),note:'Checked on this device by comparing wording, because Claude is not available here.'};
+    fin={pct:pctv,passed:pctv>=85&&all.keysMiss.length<=Math.floor(keys*0.1),got:[`${kept} of ${keys} key names, terms and figures`],miss:per.filter(x=>x.miss.length).map(x=>`Paragraph ${x.k+1}: ${[...new Set(x.miss)].slice(0,8).join(', ')}`),note:'Checked on this device by comparing wording, because Gemini is not set up (add your key in Settings).'};
   }
   fin.said=said;fin.at=Date.now();e.mem.fin=fin;if(fin.passed){e.mem.done=Date.now();e.mem.s3=Date.now()}mlog(e,{st:3,pct:fin.pct,passed:!!fin.passed});essSave(e);MS.phase='result';route();fx(fin.passed?'win':'wrong','.memc');
 };
@@ -6237,7 +6975,7 @@ function sedSettle(pid){const ov=sedOf(pid);if(!ov)return;const c=sedConf(pid);i
 AFTER['phil-sheet']=(f=>()=>{f&&f();const p=PT[ARG];if(p&&SHEETS&&SHEETS[p.id])sedSettle(p.id);const t=$('#sedta');if(t)sedGrow(t)})(AFTER['phil-sheet']);
 
 /* ================= misheard words =================
-   Dictation, Claude's or the keyboard's, often writes a name or term wrongly: "palsy" or "Hailey" for Paley.
+   Dictation, the browser's or the keyboard's, often writes a name or term wrongly: "palsy" or "Hailey" for Paley.
    While recalling a model answer, what was said is lined up with the model, and a word that sounds like the model's
    word in that place is replaced by it. Anywhere in an essay, a word that sounds like a name on the topic's sheet or in
    the model answer, and is not an ordinary word in the course, is replaced by the name. Each change is listed under the
@@ -6520,7 +7258,7 @@ VIEWS['maths-tut']=()=>{
   if(!LEARN)return mathsHead('Tutor')+learnWait();
   const L=LP[ARG],t=S.tut[ARG];
   if(!L)return mathsHead('Tutor')+`<div class="card"><p>That subtopic was not found.</p><a class="btn" href="#maths-learn">Back to Learn</a></div>`;
-  const head=mathsHead(L.p.title,`<a href="#maths-learn">Learn</a> · <a href="#maths-learn/${L.p.id}">${esc(L.p.title)}</a> · Tutor`)+(aiReady&&!canAI()?`<div class="banner warn" style="margin-bottom:16px"><b>The tutor needs Claude.</b> Open this page in the Claude app or on claude.ai and allow it to use Claude when asked. Your progress is saved either way.</div>`:'');
+  const head=mathsHead(L.p.title,`<a href="#maths-learn">Learn</a> · <a href="#maths-learn/${L.p.id}">${esc(L.p.title)}</a> · Tutor`)+(aiReady&&!canAI()?`<div class="banner warn" style="margin-bottom:16px"><b>The tutor needs Gemini.</b> Add your free Gemini API key in <a href="#backup">Settings</a>. Your progress is saved either way.</div>`:'');
   if(!t)return head+`<div class="card"><p>You have not started the tutor for this subtopic.</p><button class="btn" data-act="tutgo" data-id="${L.p.id}">Start</button></div>`;
   if(t.phase==='rate')return head+rateSlide(L.p,t);
   if(t.phase==='done')return head+tutDone(L.p,t);
@@ -6608,7 +7346,7 @@ ACT.tutcheck=async()=>{
   const ta=$('#tutans');if(ta)t.ans.text=ta.value;
   const text=(t.ans.text||'').trim(),img=t.ans.img||[];
   if(!text&&!img.length){toast('Write, type or photograph your working first.');return}
-  if(img.length&&!canImages()&&!text){toast('Photos cannot be sent to Claude here, so type your answer instead.');return}
+  if(img.length&&!canImages()&&!text){toast('Photos cannot be sent to Gemini here, so type your answer instead.');return}
   saveTut(t);
   let f;
   try{f=await ai('maths-tutor-check',`You are a patient one-to-one A-level maths tutor checking a student's attempt. ${tutCtx(L.p,t)}
